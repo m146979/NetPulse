@@ -1,0 +1,353 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- App & General -->
+    <string name="app_name">نت‌پالس</string>
+    <string name="app_tagline">تله‌متری و عیب‌یابی بلادرنگ شبکه</string>
+    <string name="app_description">رادار پینگ دقیق، اسکن شبکه محلی، بررسی سیگنال وای‌فای، ویجت‌های Glance، نمایشگر شناور بازی و تحلیل‌های آماری پیشرفته.</string>
+
+    <!-- Navigation Tabs -->
+    <string name="nav_dashboard">زنده</string>
+    <string name="nav_analytics">تحلیل و آمار</string>
+    <string name="nav_tools">ابزارها</string>
+    <string name="nav_data">مصرف داده</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <!-- Common Actions -->
+    <string name="action_start">شروع</string>
+    <string name="action_stop">توقف</string>
+    <string name="action_cancel">لغو</string>
+    <string name="action_save">ذخیره</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_clear">پاکسازی</string>
+    <string name="action_clear_all">پاکسازی همه</string>
+    <string name="action_refresh">تازه‌سازی</string>
+    <string name="action_share">اشتراک‌گذاری</string>
+    <string name="action_export">خروجی گزارش</string>
+    <string name="action_tag">ثبت نقطه</string>
+    <string name="action_run_test">اجرای تست</string>
+    <string name="action_retest">تست مجدد</string>
+    <string name="action_open_app">باز کردن نت‌پالس</string>
+    <string name="action_close">بستن</string>
+    <string name="action_open_settings">باز کردن تنظیمات</string>
+
+    <!-- Connection Status & Quality Levels -->
+    <string name="quality_excellent">عالی</string>
+    <string name="quality_good">خوب</string>
+    <string name="quality_fair">متوسط</string>
+    <string name="quality_poor">ضعیف</string>
+    <string name="quality_offline">قطع اتصال</string>
+
+    <string name="quality_desc_excellent">ایده‌آل برای استریم 4K، بازی آنلاین و دانلودهای حجیم</string>
+    <string name="quality_desc_good">مناسب برای ویدیو HD، تماس تصویری و وب‌گردی روان</string>
+    <string name="quality_desc_fair">وب‌گردی عادی و استریم موسیقی؛ بافرینگ جزئی</string>
+    <string name="quality_desc_poor">پینگ بالا، بارگذاری کند و احتمال قطعی اتصال</string>
+    <string name="quality_desc_offline">هیچ اتصالی به اینترنت برقرار نیست</string>
+
+    <string name="conn_wifi">وای‌فای</string>
+    <string name="conn_cellular">داده همراه</string>
+    <string name="conn_ethernet">کابل شبکه (Ethernet)</string>
+    <string name="conn_vpn">وی‌پی‌ان (VPN)</string>
+    <string name="conn_bluetooth">بلوتوث</string>
+    <string name="conn_other">سایر</string>
+    <string name="conn_offline">قطع ارتباط</string>
+    <string name="conn_unknown">نامشخص</string>
+    <string name="status_metered">شبکه دارای محدودیت مصرف</string>
+    <string name="status_unmetered">شبکه نامحدود</string>
+
+    <!-- Units -->
+    <string name="unit_ms">%1$d میلی‌ثانیه</string>
+    <string name="unit_ms_float">%1$.1f میلی‌ثانیه</string>
+    <string name="unit_mbps">%1$.1f مگابیت/ثانیه</string>
+    <string name="unit_mbps_int">%1$d مگابیت/ثانیه</string>
+    <string name="unit_dbm">%1$d دسی‌بل</string>
+    <string name="unit_mhz">%1$d مگاهرتز</string>
+    <string name="unit_kb">%1$.1f کیلوبایت</string>
+    <string name="unit_mb">%1$.1f مگابایت</string>
+    <string name="unit_gb">%1$.2f گیگابایت</string>
+    <string name="unit_percent">%1$.1f٪</string>
+    <string name="unit_seconds">%1$d ثانیه</string>
+    <string name="unit_seconds_short">%1$d ث</string>
+    <string name="unit_minutes_short">%1$d د</string>
+    <string name="unit_hours_short">%1$d س</string>
+
+    <!-- Plural Formats -->
+    <plurals name="samples_count">
+        <item quantity="one">%1$d نمونه</item>
+        <item quantity="other">%1$d نمونه</item>
+    </plurals>
+    <plurals name="devices_count">
+        <item quantity="one">%1$d دستگاه</item>
+        <item quantity="other">%1$d دستگاه</item>
+    </plurals>
+    <plurals name="survey_points_count">
+        <item quantity="one">%1$d نقطه</item>
+        <item quantity="other">%1$d نقطه</item>
+    </plurals>
+    <plurals name="drops_count">
+        <item quantity="one">%1$d قطعی</item>
+        <item quantity="other">%1$d قطعی</item>
+    </plurals>
+
+    <!-- Dashboard Screen -->
+    <string name="dashboard_title">تله‌متری زنده</string>
+    <string name="dashboard_subtitle">رادار پایش مداوم پینگ، جیتر و کیفیت اتصال</string>
+    <string name="dashboard_connected_status">%1$s • %2$s</string>
+    <string name="dashboard_disconnected_status">قطع اتصال • آفلاین</string>
+    <string name="dashboard_target_server">سرور هدف تست پینگ</string>
+    <string name="dashboard_add_target">افزودن سرور</string>
+    <string name="dashboard_hud_title">نمایشگر شناور مخصوص بازی (HUD)</string>
+    <string name="dashboard_hud_desc">نمایش پینگ و پایداری لحظه‌ای روی بازی‌ها و برنامه‌ها</string>
+    <string name="dashboard_probe_measuring">در حال سنجش پینگ و سرعت (%1$d٪)...</string>
+    <string name="dashboard_probe_button">سنجش فوری هدف</string>
+    <string name="dashboard_network_details_title">مشخصات فنی اتصال شبکه</string>
+
+    <!-- Metrics Titles & Subtitles -->
+    <string name="metric_latency_title">پینگ (تاخیر)</string>
+    <string name="metric_jitter_title">جیتر (نوسان)</string>
+    <string name="metric_jitter_subtitle">نوسان ±%1$s میلی‌ثانیه</string>
+    <string name="metric_download_title">دانلود</string>
+    <string name="metric_download_subtitle">حداکثر: %1$s مگابیت/ث</string>
+    <string name="metric_upload_title">آپلود</string>
+    <string name="metric_upload_subtitle">حداکثر: %1$s مگابیت/ث</string>
+    <string name="metric_signal_title">قدرت سیگنال</string>
+    <string name="metric_signal_bars">%1$d از ۴ خط • %2$s dBm</string>
+
+    <!-- Network Details Grid -->
+    <string name="detail_local_ip">آی‌پی محلی (Local IP)</string>
+    <string name="detail_public_ip">آی‌پی عمومی (Public IP)</string>
+    <string name="detail_resolving">در حال دریافت...</string>
+    <string name="detail_gateway">دروازه شبکه (Gateway)</string>
+    <string name="detail_dns">سرور دی‌ان‌اس (DNS)</string>
+    <string name="detail_wifi_freq">فرکانس وای‌فای</string>
+    <string name="detail_link_bandwidth">پهنای باند لینک</string>
+    <string name="detail_security">امنیت</string>
+    <string name="detail_vpn_active">وی‌پی‌ان فعال است</string>
+    <string name="detail_standard_secure">استاندارد / رمزنگاری‌شده</string>
+
+    <!-- Add Target Dialog -->
+    <string name="dialog_add_target_title">افزودن سرور پینگ سفارشی</string>
+    <string name="dialog_add_target_name_hint">نام سرور (مثال: سرور بازی اروپا)</string>
+    <string name="dialog_add_target_host_hint">آدرس یا آی‌پی (مثال: 1.1.1.1)</string>
+    <string name="dialog_add_target_cat_hint">دسته‌بندی (دی‌ان‌اس، گیمینگ، ابری)</string>
+
+    <!-- Speed Test -->
+    <string name="speedtest_phase_idle">آماده تست سرعت</string>
+    <string name="speedtest_phase_ping">بررسی پینگ و جیتر...</string>
+    <string name="speedtest_phase_jitter">تحلیل پایداری بسته‌ها...</string>
+    <string name="speedtest_phase_download">تست پهنای باند دانلود...</string>
+    <string name="speedtest_phase_upload">تست پهنای باند آپلود...</string>
+    <string name="speedtest_phase_completed">تست سرعت با موفقیت پایان یافت</string>
+    <string name="speedtest_phase_error">خطا در برقراری ارتباط با سرور تست</string>
+    <string name="speedtest_testing_bandwidth">در حال ارزیابی پهنای باند...</string>
+    <string name="speedtest_start_button">شروع تست کامل سرعت</string>
+    <string name="speedtest_retest_button">تست مجدد سرعت اینترنت</string>
+
+    <!-- Network Tools Screen Tabs & Elements -->
+    <string name="tools_tab_speedtest">تست سرعت</string>
+    <string name="tools_tab_lan">اسکنر شبکه محلی</string>
+    <string name="tools_tab_wifi_survey">نقشه سیگنال وای‌فای</string>
+    <string name="tools_tab_dns">بنچمارک دی‌ان‌اس</string>
+
+    <string name="tools_lan_title">شناسایی دستگاه‌های شبکه محلی</string>
+    <string name="tools_lan_subtitle">اسکن زیرشبکه محلی برای یافتن دستگاه‌های فعال و پورت‌های باز</string>
+    <string name="tools_lan_scanning">در حال اسکن شبکه (%1$d٪)...</string>
+    <string name="tools_lan_scan_button">اسکن شبکه محلی</string>
+    <string name="tools_lan_discovered_title">دستگاه‌های کشف‌شده (%1$s)</string>
+    <string name="tools_lan_empty">دستگاهی یافت نشد. برای جستجوی آی‌پی‌های شبکه، دکمه اسکن را بزنید.</string>
+    <string name="tools_lan_gateway">دروازه شبکه (مودم)</string>
+
+    <string name="tools_wifi_live_title">سیگنال زنده وای‌فای</string>
+    <string name="tools_wifi_rssi">قدرت سیگنال (RSSI)</string>
+    <string name="tools_wifi_link_speed">سرعت اتصال لینک</string>
+    <string name="tools_wifi_band">باند فرکانسی</string>
+    <string name="tools_wifi_room_hint">نام اتاق (مثال: اتاق خواب، پذیرایی)</string>
+    <string name="tools_wifi_tag_button">ثبت سیگنال این مکان</string>
+    <string name="tools_wifi_survey_title">نقاط ثبت‌شده در نقشه حرارتی (%1$s)</string>
+
+    <string name="tools_dns_title">بنچمارک سرورهای دی‌ان‌اس</string>
+    <string name="tools_dns_subtitle">مقایسه سرعت پاسخ‌دهی سرورهای DNS عمومی برای یافتن سریع‌ترین گزینه</string>
+    <string name="tools_dns_benchmarking">در حال تست سرورها (%1$d٪)...</string>
+    <string name="tools_dns_run_test">شروع بنچمارک DNS</string>
+    <string name="tools_dns_fastest_label">سریع‌ترین سرور: %1$s (%2$s میلی‌ثانیه)</string>
+    <string name="tools_dns_providers_title">لیست ارائه‌دهندگان DNS و زمان پاسخ</string>
+
+    <!-- Analytics Screen -->
+    <string name="analytics_tab_charts">نمودارهای تله‌متری</string>
+    <string name="analytics_tab_best_hours">بهترین ساعات (۲۴ ساعته)</string>
+    <string name="analytics_tab_comparison">وای‌فای در برابر همراه</string>
+    <string name="analytics_tab_downtime">گزارش قطعی‌ها</string>
+    <string name="analytics_tab_raw_logs">لاگ‌های اخیر</string>
+
+    <string name="analytics_charts_title">تاریخچه تله‌متری کیفیت شبکه</string>
+    <string name="analytics_charts_subtitle">ثبت پایدار داده‌های پینگ و سرعت در پایگاه داده محلی Room</string>
+    <string name="analytics_export_button">خروجی گزارش جامع</string>
+
+    <string name="filter_1h">۱ ساعت اخیر</string>
+    <string name="filter_24h">۲۴ ساعت اخیر</string>
+    <string name="filter_7d">۷ روز اخیر</string>
+    <string name="filter_30d">۳۰ روز اخیر</string>
+    <string name="filter_all">کل تاریخچه</string>
+
+    <string name="chart_type_latency">پینگ (میلی‌ثانیه)</string>
+    <string name="chart_type_speed">سرعت (مگابیت/ثانیه)</string>
+
+    <string name="analytics_stats_title">آمار بازه زمانی (%1$s)</string>
+    <string name="stats_avg_ping">میانگین پینگ</string>
+    <string name="stats_min_ping">کمترین پینگ</string>
+    <string name="stats_max_ping">بیشترین پینگ</string>
+    <string name="stats_avg_speed">میانگین سرعت</string>
+    <string name="stats_max_speed">حداکثر سرعت</string>
+    <string name="stats_avg_jitter">میانگین جیتر</string>
+
+    <string name="analytics_best_window_title">بهترین بازه دانلود: %1$s</string>
+    <string name="analytics_best_window_desc">حداکثر سرعت به %1$s مگابیت/ثانیه با پینگ %2$s میلی‌ثانیه می‌رسد.</string>
+    <string name="analytics_best_hours_title">توزیع ۲۴ ساعته کیفیت و سرعت شبکه</string>
+    <string name="analytics_samples_count">%1$s نمونه</string>
+
+    <string name="analytics_perf_recommendation">پیشنهاد بهبود عملکرد</string>
+    <string name="analytics_collecting_comparison">در حال جمع‌آوری اطلاعات مقایسه‌ای شبکه...</string>
+
+    <string name="analytics_stability_today">پایداری اتصال در امروز</string>
+    <string name="analytics_drops_today">تعداد قطعی امروز</string>
+    <string name="analytics_total_downtime">مجموع زمان قطعی</string>
+    <string name="analytics_disconnect_log_title">گزارش رویدادهای قطعی (%1$s)</string>
+    <string name="analytics_no_drops">هیچ قطعی شبکه‌ای ثبت نشده است! اتصال کاملاً پایدار است.</string>
+    <string name="analytics_dropped_on">قطع شده در %1$s (%2$s)</string>
+    <string name="analytics_seconds_down">%1$s ثانیه قطعی</string>
+    <string name="analytics_raw_log_title">لاگ اندازه‌گیری‌های خام (%1$s)</string>
+
+    <string name="analytics_clear_confirm_title">حذف کامل تاریخچه اندازه‌گیری‌ها؟</string>
+    <string name="analytics_clear_confirm_desc">تمام داده‌های تله‌متری ذخیره‌شده از پایگاه داده محلی پاک خواهند شد. این عملیات غیرقابل بازگشت است.</string>
+
+    <!-- Data Usage Screen -->
+    <string name="data_usage_permission_title">نیاز به دسترسی به داده‌های مصرفی</string>
+    <string name="data_usage_permission_desc">نت‌پالس برای محاسبه حجم مصرفی هر برنامه و مدیریت سقف بسته اینترنت به دسترسی Usage Access نیاز دارد.</string>
+    <string name="data_usage_open_settings">اعطای مجوز در تنظیمات</string>
+    <string name="data_usage_quota_title">سقف و سهمیه مصرف داده</string>
+    <string name="data_usage_quota_used_of">مصرف شده از سقف %1$s گیگابایت</string>
+    <string name="data_usage_remaining">%1$s باقی‌مانده</string>
+    <string name="data_usage_resets_day">شروع دوره جدید در روز %1$s ماه</string>
+    <string name="data_usage_per_app_title">تفکیک مصرف به ازای برنامه‌ها</string>
+    <string name="data_usage_analyzing">در حال بررسی میزان مصرف داده‌ها...</string>
+    <string name="data_usage_grant_to_view">برای مشاهده مصرف برنامه‌ها، مجوز فوق را فعال کنید.</string>
+    <string name="data_usage_wifi_app">وای‌فای: %1$s</string>
+    <string name="data_usage_cell_app">همراه: %1$s</string>
+    <string name="data_usage_edit_dialog_title">تنظیم سقف مجاز داده</string>
+    <string name="data_usage_monthly_quota_label">سقف ماهانه (گیگابایت)</string>
+    <string name="data_usage_cycle_start_label">روز شروع دوره صورت‌حساب (۱-۳۱)</string>
+    <string name="data_usage_threshold_desc">هشدار در ۸۰٪، ۹۵٪ و ۱۰۰٪ مصرف</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">تنظیمات و کنترل پایش</string>
+    <string name="settings_subtitle">تنظیم زبان، هشدارهای هوشمند، پایش در پس‌زمینه و مدیریت باتری</string>
+
+    <string name="settings_section_language">زبان و تنظیمات منطقه‌ای</string>
+    <string name="settings_language_label">زبان برنامه</string>
+    <string name="settings_lang_system">پیش‌فرض سیستم</string>
+    <string name="settings_lang_en">انگلیسی (English)</string>
+    <string name="settings_lang_fa">فارسی (Persian)</string>
+
+    <string name="settings_persian_digits_title">نمایش ارقام به فارسی</string>
+    <string name="settings_persian_digits_subtitle">استفاده از اعداد فارسی (۰۱۲۳۴۵۶۷۸۹) در تمام بخش‌ها</string>
+
+    <string name="settings_calendar_title">نوع تقویم و تاریخ</string>
+    <string name="settings_calendar_subtitle">انتخاب ساختار تاریخ برای گزارش‌ها و دوره‌های مصرف</string>
+    <string name="settings_calendar_gregorian">میلادی (Gregorian)</string>
+    <string name="settings_calendar_jalali">شمسی / جلالی (Jalali)</string>
+
+    <string name="settings_section_alerts">هشدارهای هوشمند و خودکار</string>
+    <string name="settings_latency_threshold_title">آستانه هشدار پینگ بالا</string>
+    <string name="settings_alert_off">غیرفعال</string>
+    <string name="settings_disconnect_alert_title">هشدار فوری قطعی اینترنت</string>
+    <string name="settings_disconnect_alert_subtitle">اطلاع‌رسانی بلادرنگ به محض قطع شدن دسترسی به اینترنت</string>
+    <string name="settings_daily_summary_title">گزارش خلاصه وضعیت روزانه</string>
+    <string name="settings_daily_summary_subtitle">دریافت خلاصه صبحگاهی از میانگین سرعت، پایداری و قطعی‌ها</string>
+
+    <string name="settings_section_sampling">سرعت و نرخ نمونه‌برداری</string>
+    <string name="settings_sampling_desc">فاصله زمانی سنجش دوره‌ای کیفیت و پینگ</string>
+    <string name="settings_sample_5s">۵ ثانیه (توربو)</string>
+    <string name="settings_sample_15s">۱۵ ثانیه (متعادل)</string>
+    <string name="settings_sample_30s">۳۰ ثانیه (صرفه‌جو)</string>
+    <string name="settings_sample_1m">۱ دقیقه</string>
+    <string name="settings_sample_5m">۵ دقیقه</string>
+
+    <string name="settings_section_power">اجرا در پس‌زمینه و مدیریت باتری</string>
+    <string name="settings_bg_monitoring_title">اعلان زنده وضعیت در نوار ابزار</string>
+    <string name="settings_bg_monitoring_subtitle">نمایش آیکون رنگی وضعیت پینگ و جزئیات در مرکز اعلان‌ها</string>
+    <string name="settings_boot_start_title">شروع خودکار پس از روشن شدن دستگاه</string>
+    <string name="settings_boot_start_subtitle">فعال‌سازی مجدد پایش شبکه بلافاصله پس از راه‌اندازی گوشی</string>
+    <string name="settings_low_power_title">حالت تطبیقی کم‌مصرف باتری</string>
+    <string name="settings_low_power_subtitle">کاهش نرخ تست هنگام خاموش بودن صفحه نمایش برای کاهش مصرف باتری</string>
+    <string name="settings_battery_whitelist_title">استثنا از بهینه‌سازی باتری</string>
+    <string name="settings_battery_whitelist_subtitle">جلوگیری از توقف خودکار نت‌پالس توسط مدیریت باتری اندروید</string>
+
+    <string name="settings_section_appearance">پوسته و ظاهر برنامه</string>
+    <string name="settings_theme_dark">سرمه‌ای تاریک (Dark Navy)</string>
+    <string name="settings_theme_amoled">مشکی مطلق (OLED Black)</string>
+    <string name="settings_theme_light">روشن (Light)</string>
+    <string name="settings_theme_system">هماهنگ با سیستم</string>
+
+    <string name="settings_section_retention">نگهداری داده‌های محلی</string>
+    <string name="settings_retention_desc">پاکسازی خودکار رکوردهای قدیمی از حافظه دستگاه</string>
+    <string name="settings_retention_24h">۲۴ ساعت</string>
+    <string name="settings_retention_7d">۷ روز</string>
+    <string name="settings_retention_30d">۳۰ روز</string>
+    <string name="settings_retention_forever">همیشگی</string>
+    <string name="settings_clear_history_button">حذف تمام تاریخچه اندازه‌گیری‌ها</string>
+
+    <string name="settings_clear_dialog_title">حذف کامل تاریخچه؟</string>
+    <string name="settings_clear_dialog_desc">تمام داده‌های ثبت شده پینگ، جیتر، تست سرعت و نقشه‌های سیگنال برای همیشه پاک خواهند شد.</string>
+
+    <!-- Battery Dialog -->
+    <string name="battery_dialog_title">بهینه‌سازی مصرف باتری در پس‌زمینه</string>
+    <string name="battery_dialog_desc">سیستم‌عامل اندروید ممکن است در صورت فعال بودن بهینه‌سازی باتری، پایش شبکه در پس‌زمینه را متوقف کند. برای کارکرد دقیق اعلان‌های زنده و ثبت بی‌وقفه قطعی‌ها، لطفاً نت‌پالس را از بهینه‌سازی باتری معاف نمایید.</string>
+    <string name="battery_dialog_exempt_button">معافیت از حالت ذخیره باتری</string>
+
+    <!-- Notifications & Background Service -->
+    <string name="notif_channel_status">وضعیت نت‌پالس</string>
+    <string name="notif_channel_status_desc">پایش زنده کیفیت و وضعیت اتصال شبکه</string>
+    <string name="notif_channel_alerts">هشدارهای نت‌پالس</string>
+    <string name="notif_channel_alerts_desc">اعلان‌های پینگ بالا و قطعی اینترنت</string>
+
+    <string name="notif_status_title">%1$s • %2$s (%3$s)</string>
+    <string name="notif_status_content">پینگ: %1$d میلی‌ثانیه | جیتر: %2$d | سرعت: %3$.1f مگابیت/ث</string>
+    <string name="notif_status_offline_content">اتصال اینترنت قطع شد. در حال پایش برای برقراری مجدد...</string>
+
+    <string name="notif_alert_latency_title">هشدار پینگ بالا در شبکه!</string>
+    <string name="notif_alert_latency_body">پینگ فعلی %1$d میلی‌ثانیه روی %2$s است که از آستانه %3$d میلی‌ثانیه فراتر رفته است.</string>
+
+    <string name="notif_alert_disconnect_title">اتصال اینترنت قطع شد!</string>
+    <string name="notif_alert_disconnect_body">دستگاه اتصال خود را به %1$s (%2$s) از دست داد.</string>
+
+    <string name="notif_alert_reconnect_title">اتصال اینترنت برقرار شد</string>
+    <string name="notif_alert_reconnect_body">اتصال مجدد به %1$s پس از %2$d ثانیه قطعی با موفقیت انجام شد.</string>
+
+    <string name="notif_daily_summary_title">گزارش روزانه وضعیت سلامت شبکه نت‌پالس</string>
+    <string name="notif_daily_summary_body">میانگین پینگ: %1$d میلی‌ثانیه • اوج سرعت: %2$.1f مگابیت/ث • قطعی‌ها: %3$d بار (%4$s قطعی)</string>
+
+    <string name="notif_datacap_warning_title">هشدار نزدیک شدن به سقف مصرف بسته!</string>
+    <string name="notif_datacap_warning_body">شما %1$.1f٪ (%2$s) از سهمیه ماهانه بسته اینترنت خود را مصرف کرده‌اید.</string>
+
+    <!-- Quick Settings Tile -->
+    <string name="tile_label">نت‌پالس</string>
+    <string name="tile_state_online">%1$d میلی‌ثانیه • %2$s</string>
+    <string name="tile_state_offline">قطع اتصال</string>
+
+    <!-- Widgets -->
+    <string name="widget_live_ping">پینگ زنده</string>
+    <string name="widget_quality">کیفیت</string>
+    <string name="widget_history_sparkline">نمودار پینگ ۱ ساعت اخیر</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_app_icon">آیکون برنامه نت‌پالس</string>
+    <string name="cd_back">بازگشت</string>
+    <string name="cd_refresh">تازه‌سازی معیارها</string>
+    <string name="cd_settings">تنظیمات</string>
+    <string name="cd_delete">حذف مورد</string>
+    <string name="cd_add">افزودن</string>
+    <string name="cd_share">اشتراک‌گذاری گزارش</string>
+    <string name="cd_wifi_icon">اتصال وای‌فای</string>
+    <string name="cd_cellular_icon">اتصال داده همراه</string>
+    <string name="cd_offline_icon">وضعیت آفلاین</string>
+    <string name="cd_quality_indicator">نشانگر کیفیت</string>
+    <string name="cd_speedometer">گیج سرعت‌سنج</string>
+</resources>

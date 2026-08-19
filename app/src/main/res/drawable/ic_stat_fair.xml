@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer concentric pulse ring -->
+    <path
+        android:strokeColor="#FFD600"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M 12,2 A 10,10 0 1,1 11.9,2" />
+    <!-- Middle pulse arc -->
+    <path
+        android:strokeColor="#FFD600"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M 12,6 A 6,6 0 1,1 11.9,6" />
+    <!-- Center solid pulse core -->
+    <path
+        android:fillColor="#FFD600"
+        android:pathData="M 12,12 m -3,0 a 3,3 0 1,1 6,0 a 3,3 0 1,1 -6,0" />
+</vector>

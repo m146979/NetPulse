@@ -1,0 +1,210 @@
+package com.example.service
+
+import android.annotation.SuppressLint
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.IBinder
+import android.provider.Settings
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.example.R
+import com.example.data.preferences.AppSettings
+import com.example.data.repository.NetPulseRepository
+import com.example.model.QualityLevel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+class GamingOverlayService : Service() {
+
+    private val scope = CoroutineScope(Dispatchers.Main + Job())
+    private lateinit var windowManager: WindowManager
+    private var overlayView: View? = null
+    private lateinit var repository: NetPulseRepository
+    private lateinit var appSettings: AppSettings
+
+    override fun onCreate() {
+        super.onCreate()
+        repository = NetPulseRepository.getInstance(this)
+        appSettings = AppSettings.getInstance(this)
+        windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.canDrawOverlays(this)) {
+            showFloatingOverlay()
+            observeMetrics()
+        } else {
+            stopSelf()
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun showFloatingOverlay() {
+        val layoutType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            @Suppress("DEPRECATION")
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            layoutType,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 100
+            y = 200
+        }
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(24, 16, 24, 16)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#E60F172A"))
+                cornerRadius = 32f
+                setStroke(3, Color.parseColor("#6600E5FF"))
+            }
+            elevation = 16f
+        }
+
+        val dotView = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(18, 18).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                marginEnd = 16
+            }
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#00E676"))
+            }
+            id = View.generateViewId()
+        }
+
+        val pingTextView = TextView(this).apply {
+            text = "24 ms"
+            setTextColor(Color.parseColor("#00E5FF"))
+            textSize = 15f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER_VERTICAL
+            id = View.generateViewId()
+        }
+
+        val jitterTextView = TextView(this).apply {
+            text = " • Jitter: 2 ms"
+            setTextColor(Color.parseColor("#94A3B8"))
+            textSize = 11f
+            gravity = Gravity.CENTER_VERTICAL
+            id = View.generateViewId()
+        }
+
+        val closeButton = TextView(this).apply {
+            text = " ✕ "
+            setTextColor(Color.parseColor("#64748B"))
+            textSize = 13f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(12, 0, 0, 0)
+            setOnClickListener {
+                appSettings.updateGamingOverlay(false)
+                stopSelf()
+            }
+        }
+
+        container.addView(dotView)
+        container.addView(pingTextView)
+        container.addView(jitterTextView)
+        container.addView(closeButton)
+
+        // Dragging gesture
+        var initialX = 0
+        var initialY = 0
+        var initialTouchX = 0f
+        var initialTouchY = 0f
+
+        container.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    initialX = params.x
+                    initialY = params.y
+                    initialTouchX = event.rawX
+                    initialTouchY = event.rawY
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    params.x = initialX + (event.rawX - initialTouchX).toInt()
+                    params.y = initialY + (event.rawY - initialTouchY).toInt()
+                    windowManager.updateViewLayout(container, params)
+                    true
+                }
+                else -> false
+            }
+        }
+
+        overlayView = container
+        windowManager.addView(container, params)
+    }
+
+    private fun observeMetrics() {
+        scope.launch {
+            repository.latestMetrics.collect { metrics ->
+                val container = overlayView as? LinearLayout ?: return@collect
+                val dot = container.getChildAt(0)
+                val ping = container.getChildAt(1) as? TextView
+                val jitter = container.getChildAt(2) as? TextView
+
+                val qualityColor = when (metrics.qualityLevel) {
+                    QualityLevel.EXCELLENT -> Color.parseColor("#00E676")
+                    QualityLevel.GOOD -> Color.parseColor("#00E5FF")
+                    QualityLevel.FAIR -> Color.parseColor("#FFD600")
+                    QualityLevel.POOR -> Color.parseColor("#FF5252")
+                    QualityLevel.OFFLINE -> Color.parseColor("#78909C")
+                }
+
+                val usePersianDigits = appSettings.settingsFlow.value.usePersianDigits
+                (dot?.background as? GradientDrawable)?.setColor(qualityColor)
+                val pingStr = com.example.util.NumberFormatterHelper.formatNumber(metrics.pingMs.toInt(), usePersianDigits)
+                val jitterStr = com.example.util.NumberFormatterHelper.formatNumber(metrics.jitterMs.toInt(), usePersianDigits)
+                ping?.text = "$pingStr ms"
+                ping?.setTextColor(qualityColor)
+                jitter?.text = " • Jitter: $jitterStr ms"
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        scope.cancel()
+        overlayView?.let {
+            try {
+                windowManager.removeView(it)
+            } catch (e: Exception) {}
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    companion object {
+        fun start(context: Context) {
+            val intent = Intent(context, GamingOverlayService::class.java)
+            context.startService(intent)
+        }
+
+        fun stop(context: Context) {
+            val intent = Intent(context, GamingOverlayService::class.java)
+            context.stopService(intent)
+        }
+    }
+}

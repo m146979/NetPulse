@@ -1,0 +1,353 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- App & General -->
+    <string name="app_name">NetPulse</string>
+    <string name="app_tagline">Real-Time Network Telemetry &amp; Diagnostics</string>
+    <string name="app_description">High-precision latency radar, LAN device discovery, Wi-Fi survey heatmap, Glance home widgets, Gaming HUD overlay, and exportable analytics.</string>
+
+    <!-- Navigation Tabs -->
+    <string name="nav_dashboard">Live</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_data">Data Usage</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common Actions -->
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_clear_all">Clear All</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_share">Share</string>
+    <string name="action_export">Export</string>
+    <string name="action_tag">Tag</string>
+    <string name="action_run_test">Run Test</string>
+    <string name="action_retest">Run Again</string>
+    <string name="action_open_app">Open NetPulse</string>
+    <string name="action_close">Close</string>
+    <string name="action_open_settings">Open Settings</string>
+
+    <!-- Connection Status & Quality Levels -->
+    <string name="quality_excellent">Excellent</string>
+    <string name="quality_good">Good</string>
+    <string name="quality_fair">Fair</string>
+    <string name="quality_poor">Poor</string>
+    <string name="quality_offline">Offline</string>
+
+    <string name="quality_desc_excellent">Ideal for 4K streaming, online gaming &amp; heavy downloads</string>
+    <string name="quality_desc_good">Smooth HD streaming, video calls &amp; fast browsing</string>
+    <string name="quality_desc_fair">Standard browsing &amp; audio streaming; occasional buffering</string>
+    <string name="quality_desc_poor">High latency, slow load times, potential disconnects</string>
+    <string name="quality_desc_offline">No internet connection detected</string>
+
+    <string name="conn_wifi">Wi-Fi</string>
+    <string name="conn_cellular">Mobile Data</string>
+    <string name="conn_ethernet">Ethernet</string>
+    <string name="conn_vpn">VPN</string>
+    <string name="conn_bluetooth">Bluetooth</string>
+    <string name="conn_other">Other</string>
+    <string name="conn_offline">Disconnected</string>
+    <string name="conn_unknown">Unknown</string>
+    <string name="status_metered">Metered Network</string>
+    <string name="status_unmetered">Unmetered</string>
+
+    <!-- Units -->
+    <string name="unit_ms">%1$d ms</string>
+    <string name="unit_ms_float">%1$.1f ms</string>
+    <string name="unit_mbps">%1$.1f Mbps</string>
+    <string name="unit_mbps_int">%1$d Mbps</string>
+    <string name="unit_dbm">%1$d dBm</string>
+    <string name="unit_mhz">%1$d MHz</string>
+    <string name="unit_kb">%1$.1f KB</string>
+    <string name="unit_mb">%1$.1f MB</string>
+    <string name="unit_gb">%1$.2f GB</string>
+    <string name="unit_percent">%1$.1f%%</string>
+    <string name="unit_seconds">%1$d seconds</string>
+    <string name="unit_seconds_short">%1$ds</string>
+    <string name="unit_minutes_short">%1$dm</string>
+    <string name="unit_hours_short">%1$dh</string>
+
+    <!-- Plural Formats -->
+    <plurals name="samples_count">
+        <item quantity="one">%1$d sample</item>
+        <item quantity="other">%1$d samples</item>
+    </plurals>
+    <plurals name="devices_count">
+        <item quantity="one">%1$d device</item>
+        <item quantity="other">%1$d devices</item>
+    </plurals>
+    <plurals name="survey_points_count">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <plurals name="drops_count">
+        <item quantity="one">%1$d drop</item>
+        <item quantity="other">%1$d drops</item>
+    </plurals>
+
+    <!-- Dashboard Screen -->
+    <string name="dashboard_title">Live Telemetry</string>
+    <string name="dashboard_subtitle">Continuous latency radar and quality analyzer</string>
+    <string name="dashboard_connected_status">%1$s • %2$s</string>
+    <string name="dashboard_disconnected_status">Disconnected • Offline</string>
+    <string name="dashboard_target_server">Benchmark Target</string>
+    <string name="dashboard_add_target">Add Target</string>
+    <string name="dashboard_hud_title">Floating Gaming HUD Overlay</string>
+    <string name="dashboard_hud_desc">Display real-time ping and jitter over games and apps</string>
+    <string name="dashboard_probe_measuring">Measuring Latency &amp; Speed (%1$d%%)...</string>
+    <string name="dashboard_probe_button">Probe Target Now</string>
+    <string name="dashboard_network_details_title">Network Connection Details</string>
+
+    <!-- Metrics Titles & Subtitles -->
+    <string name="metric_latency_title">Latency (Ping)</string>
+    <string name="metric_jitter_title">Jitter</string>
+    <string name="metric_jitter_subtitle">±%1$s ms variance</string>
+    <string name="metric_download_title">Download</string>
+    <string name="metric_download_subtitle">Peak: %1$s Mbps</string>
+    <string name="metric_upload_title">Upload</string>
+    <string name="metric_upload_subtitle">Peak: %1$s Mbps</string>
+    <string name="metric_signal_title">Signal Strength</string>
+    <string name="metric_signal_bars">%1$d/4 Bars • %2$s dBm</string>
+
+    <!-- Network Details Grid -->
+    <string name="detail_local_ip">Local IP</string>
+    <string name="detail_public_ip">Public IP</string>
+    <string name="detail_resolving">Resolving...</string>
+    <string name="detail_gateway">Gateway</string>
+    <string name="detail_dns">DNS Resolver</string>
+    <string name="detail_wifi_freq">Wi-Fi Frequency</string>
+    <string name="detail_link_bandwidth">Link Bandwidth</string>
+    <string name="detail_security">Security</string>
+    <string name="detail_vpn_active">VPN Active</string>
+    <string name="detail_standard_secure">Standard / Encrypted</string>
+
+    <!-- Add Target Dialog -->
+    <string name="dialog_add_target_title">Add Custom Ping Target</string>
+    <string name="dialog_add_target_name_hint">Name (e.g. EU Game Server)</string>
+    <string name="dialog_add_target_host_hint">Host or IP (e.g. 1.1.1.1)</string>
+    <string name="dialog_add_target_cat_hint">Category (DNS, Gaming, Cloud)</string>
+
+    <!-- Speed Test -->
+    <string name="speedtest_phase_idle">Speed Test Ready</string>
+    <string name="speedtest_phase_ping">Probing Latency &amp; Jitter...</string>
+    <string name="speedtest_phase_jitter">Analyzing Packet Stability...</string>
+    <string name="speedtest_phase_download">Testing Download Bandwidth...</string>
+    <string name="speedtest_phase_upload">Testing Upload Bandwidth...</string>
+    <string name="speedtest_phase_completed">Speed Test Completed</string>
+    <string name="speedtest_phase_error">Connection Test Failed</string>
+    <string name="speedtest_testing_bandwidth">Testing Bandwidth...</string>
+    <string name="speedtest_start_button">Start Full Speed Test</string>
+    <string name="speedtest_retest_button">Run Speed Test Again</string>
+
+    <!-- Network Tools Screen Tabs & Elements -->
+    <string name="tools_tab_speedtest">Speed Test</string>
+    <string name="tools_tab_lan">LAN Scanner</string>
+    <string name="tools_tab_wifi_survey">Wi-Fi Survey</string>
+    <string name="tools_tab_dns">DNS Benchmark</string>
+
+    <string name="tools_lan_title">Local Subnet Discovery</string>
+    <string name="tools_lan_subtitle">Scan local network subnet to discover active hosts and open ports</string>
+    <string name="tools_lan_scanning">Scanning Subnet (%1$d%%)...</string>
+    <string name="tools_lan_scan_button">Scan Subnet</string>
+    <string name="tools_lan_discovered_title">Discovered Devices (%1$s)</string>
+    <string name="tools_lan_empty">No devices found yet. Tap \'Scan Subnet\' to discover local IP addresses.</string>
+    <string name="tools_lan_gateway">GATEWAY</string>
+
+    <string name="tools_wifi_live_title">Live Wi-Fi Signal</string>
+    <string name="tools_wifi_rssi">Signal (RSSI)</string>
+    <string name="tools_wifi_link_speed">Link Speed</string>
+    <string name="tools_wifi_band">Band</string>
+    <string name="tools_wifi_room_hint">Room name (e.g. Living Room, Office)</string>
+    <string name="tools_wifi_tag_button">Tag Room Signal</string>
+    <string name="tools_wifi_survey_title">Room Heatmap Points (%1$s)</string>
+
+    <string name="tools_dns_title">DNS Resolver Benchmark</string>
+    <string name="tools_dns_subtitle">Benchmark leading public DNS providers to find the lowest resolution time</string>
+    <string name="tools_dns_benchmarking">Testing Resolvers (%1$d%%)...</string>
+    <string name="tools_dns_run_test">Run DNS Benchmark</string>
+    <string name="tools_dns_fastest_label">Fastest Resolver: %1$s (%2$s ms)</string>
+    <string name="tools_dns_providers_title">DNS Providers &amp; Latencies</string>
+
+    <!-- Analytics Screen -->
+    <string name="analytics_tab_charts">Telemetry Charts</string>
+    <string name="analytics_tab_best_hours">Best Hours (24h)</string>
+    <string name="analytics_tab_comparison">Wi-Fi vs Mobile</string>
+    <string name="analytics_tab_downtime">Downtime Log</string>
+    <string name="analytics_tab_raw_logs">Recent Logs</string>
+
+    <string name="analytics_charts_title">Historical Quality Telemetry</string>
+    <string name="analytics_charts_subtitle">Persisted Room database timeline with latency &amp; speed telemetry</string>
+    <string name="analytics_export_button">Audit Report</string>
+
+    <string name="filter_1h">1 Hour</string>
+    <string name="filter_24h">24 Hours</string>
+    <string name="filter_7d">7 Days</string>
+    <string name="filter_30d">30 Days</string>
+    <string name="filter_all">All Time</string>
+
+    <string name="chart_type_latency">Ping (ms)</string>
+    <string name="chart_type_speed">Speed (Mbps)</string>
+
+    <string name="analytics_stats_title">Period Statistics (%1$s)</string>
+    <string name="stats_avg_ping">Avg Ping</string>
+    <string name="stats_min_ping">Min Ping</string>
+    <string name="stats_max_ping">Max Ping</string>
+    <string name="stats_avg_speed">Avg Speed</string>
+    <string name="stats_max_speed">Max Speed</string>
+    <string name="stats_avg_jitter">Avg Jitter</string>
+
+    <string name="analytics_best_window_title">Optimal Download Window: %1$s</string>
+    <string name="analytics_best_window_desc">Peak speeds reach %1$s Mbps with %2$s ms latency.</string>
+    <string name="analytics_best_hours_title">24-Hour Network Performance Distribution</string>
+    <string name="analytics_samples_count">%1$s samples</string>
+
+    <string name="analytics_perf_recommendation">Performance Recommendation</string>
+    <string name="analytics_collecting_comparison">Collecting network comparison telemetry...</string>
+
+    <string name="analytics_stability_today">Connection Stability Today</string>
+    <string name="analytics_drops_today">Drops Today</string>
+    <string name="analytics_total_downtime">Total Downtime</string>
+    <string name="analytics_disconnect_log_title">Disconnect Event Log (%1$s)</string>
+    <string name="analytics_no_drops">No network disconnections recorded! Connection is rock solid.</string>
+    <string name="analytics_dropped_on">Dropped on %1$s (%2$s)</string>
+    <string name="analytics_seconds_down">%1$ss down</string>
+    <string name="analytics_raw_log_title">Raw Measurement Log (%1$s)</string>
+
+    <string name="analytics_clear_confirm_title">Clear All Measurement History?</string>
+    <string name="analytics_clear_confirm_desc">This will delete all stored telemetry data from the local database. This action cannot be undone.</string>
+
+    <!-- Data Usage Screen -->
+    <string name="data_usage_permission_title">Usage Access Required</string>
+    <string name="data_usage_permission_desc">NetPulse needs Usage Access permission to calculate per-app bandwidth consumption and monthly cellular caps.</string>
+    <string name="data_usage_open_settings">Grant Permission in Settings</string>
+    <string name="data_usage_quota_title">Monthly Data Quota &amp; Cap</string>
+    <string name="data_usage_quota_used_of">used of %1$s GB</string>
+    <string name="data_usage_remaining">%1$s remaining</string>
+    <string name="data_usage_resets_day">Resets on day %1$s of cycle</string>
+    <string name="data_usage_per_app_title">Per-App Bandwidth Consumption</string>
+    <string name="data_usage_analyzing">Analyzing application data usage...</string>
+    <string name="data_usage_grant_to_view">Grant usage access above to view per-app data.</string>
+    <string name="data_usage_wifi_app">Wi-Fi: %1$s</string>
+    <string name="data_usage_cell_app">Cell: %1$s</string>
+    <string name="data_usage_edit_dialog_title">Configure Data Quota</string>
+    <string name="data_usage_monthly_quota_label">Monthly Quota (GB)</string>
+    <string name="data_usage_cycle_start_label">Billing Cycle Start Day (1-31)</string>
+    <string name="data_usage_threshold_desc">Alerts at 80%, 95%, 100%</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Preferences &amp; Control</string>
+    <string name="settings_subtitle">Configure language, smart alerts, background sampling, and battery rules</string>
+
+    <string name="settings_section_language">LANGUAGE &amp; REGIONAL</string>
+    <string name="settings_language_label">App Language</string>
+    <string name="settings_lang_system">System Default</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_fa">فارسی (Persian)</string>
+
+    <string name="settings_persian_digits_title">Persian Digits (ارقام فارسی)</string>
+    <string name="settings_persian_digits_subtitle">Display numbers using Persian digits (۰۱۲۳۴۵۶۷۸۹)</string>
+
+    <string name="settings_calendar_title">Calendar Format</string>
+    <string name="settings_calendar_subtitle">Choose date system for reports and billing cycles</string>
+    <string name="settings_calendar_gregorian">Gregorian</string>
+    <string name="settings_calendar_jalali">Shamsi / Jalali (شمسی)</string>
+
+    <string name="settings_section_alerts">SMART ALERTS &amp; AUTOMATION</string>
+    <string name="settings_latency_threshold_title">High Latency Warning Threshold</string>
+    <string name="settings_alert_off">Off</string>
+    <string name="settings_disconnect_alert_title">Immediate Disconnection Alert</string>
+    <string name="settings_disconnect_alert_subtitle">Notify instantly when device loses internet connectivity</string>
+    <string name="settings_daily_summary_title">Daily Health Summary</string>
+    <string name="settings_daily_summary_subtitle">Receive morning digest of average speed, uptime &amp; outages</string>
+
+    <string name="settings_section_sampling">SAMPLING RATE &amp; FREQUENCY</string>
+    <string name="settings_sampling_desc">Periodic Quality &amp; Latency Measurement Interval</string>
+    <string name="settings_sample_5s">5s (Turbo)</string>
+    <string name="settings_sample_15s">15s (Balanced)</string>
+    <string name="settings_sample_30s">30s (Eco)</string>
+    <string name="settings_sample_1m">1 min</string>
+    <string name="settings_sample_5m">5 min</string>
+
+    <string name="settings_section_power">BACKGROUND EXECUTION &amp; POWER</string>
+    <string name="settings_bg_monitoring_title">Live Foreground Status Notification</string>
+    <string name="settings_bg_monitoring_subtitle">Show live ping color icon and metrics in notification center</string>
+    <string name="settings_boot_start_title">Auto-Start On Reboot</string>
+    <string name="settings_boot_start_subtitle">Resume network monitoring immediately after device restarts</string>
+    <string name="settings_low_power_title">Adaptive Low-Power Mode</string>
+    <string name="settings_low_power_subtitle">Throttle active probing when screen is off to conserve battery</string>
+    <string name="settings_battery_whitelist_title">Battery Optimization Whitelist</string>
+    <string name="settings_battery_whitelist_subtitle">Prevent Android from putting NetPulse to sleep</string>
+
+    <string name="settings_section_appearance">THEME &amp; VISUAL APPEARANCE</string>
+    <string name="settings_theme_dark">Dark Navy</string>
+    <string name="settings_theme_amoled">OLED Black</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_system">System</string>
+
+    <string name="settings_section_retention">LOCAL DATA RETENTION</string>
+    <string name="settings_retention_desc">Automatically purge old measurements from Room database</string>
+    <string name="settings_retention_24h">24 Hours</string>
+    <string name="settings_retention_7d">7 Days</string>
+    <string name="settings_retention_30d">30 Days</string>
+    <string name="settings_retention_forever">Forever</string>
+    <string name="settings_clear_history_button">Erase Local Measurement History</string>
+
+    <string name="settings_clear_dialog_title">Erase All History?</string>
+    <string name="settings_clear_dialog_desc">All stored latency, jitter, speed tests, and survey data will be permanently removed from this device.</string>
+
+    <!-- Battery Dialog -->
+    <string name="battery_dialog_title">Background Battery Optimization</string>
+    <string name="battery_dialog_desc">Android may suspend NetPulse background network polling if battery optimization is enabled for this app. To ensure continuous live notifications and accurate downtime tracking, please exempt NetPulse from battery optimization.</string>
+    <string name="battery_dialog_exempt_button">Exempt from Battery Saver</string>
+
+    <!-- Notifications & Background Service -->
+    <string name="notif_channel_status">NetPulse Status</string>
+    <string name="notif_channel_status_desc">Live network quality and connection status</string>
+    <string name="notif_channel_alerts">NetPulse Alerts</string>
+    <string name="notif_channel_alerts_desc">High latency and connection drop notifications</string>
+
+    <string name="notif_status_title">%1$s • %2$s (%3$s)</string>
+    <string name="notif_status_content">Ping: %1$d ms | Jitter: %2$d ms | Speed: %3$.1f Mbps</string>
+    <string name="notif_status_offline_content">Internet connection lost. Monitoring for reconnection...</string>
+
+    <string name="notif_alert_latency_title">High Network Latency Detected!</string>
+    <string name="notif_alert_latency_body">Current ping is %1$d ms on %2$s, exceeding your %3$d ms threshold.</string>
+
+    <string name="notif_alert_disconnect_title">Internet Connection Dropped!</string>
+    <string name="notif_alert_disconnect_body">Device lost connection to %1$s (%2$s).</string>
+
+    <string name="notif_alert_reconnect_title">Internet Restored</string>
+    <string name="notif_alert_reconnect_body">Reconnected to %1$s after %2$d seconds of downtime.</string>
+
+    <string name="notif_daily_summary_title">NetPulse Daily Health Digest</string>
+    <string name="notif_daily_summary_body">Average Ping: %1$d ms • Peak: %2$.1f Mbps • Drops: %3$d (%4$s downtime)</string>
+
+    <string name="notif_datacap_warning_title">Data Cap Limit Warning!</string>
+    <string name="notif_datacap_warning_body">You have used %1$.1f%% (%2$s) of your monthly data allowance.</string>
+
+    <!-- Quick Settings Tile -->
+    <string name="tile_label">NetPulse</string>
+    <string name="tile_state_online">%1$d ms • %2$s</string>
+    <string name="tile_state_offline">Disconnected</string>
+
+    <!-- Widgets -->
+    <string name="widget_live_ping">Live Ping</string>
+    <string name="widget_quality">Quality</string>
+    <string name="widget_history_sparkline">Last 1 Hour Latency History</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_app_icon">NetPulse App Icon</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_refresh">Refresh metrics</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_delete">Delete item</string>
+    <string name="cd_add">Add</string>
+    <string name="cd_share">Share report</string>
+    <string name="cd_wifi_icon">Wi-Fi Connection</string>
+    <string name="cd_cellular_icon">Cellular Connection</string>
+    <string name="cd_offline_icon">Offline Status</string>
+    <string name="cd_quality_indicator">Quality Indicator</string>
+    <string name="cd_speedometer">Speedometer Gauge</string>
+</resources>
