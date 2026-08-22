@@ -76,11 +76,12 @@ class DataUsageManager(private val context: Context) {
         }
 
         var totalMobileBytes = 0L
-        var totalWifiBytes = 0L
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && hasUsageStatsPermission()) {
             val networkStatsManager = context.getSystemService(Context.NETWORK_STATS_SERVICE) as? NetworkStatsManager
             if (networkStatsManager != null) {
+                // The data cap applies to mobile (SIM) data. Wi-Fi is reported separately
+                // in the per-app breakdown, so it is intentionally not counted here.
                 try {
                     val mobileBucket = networkStatsManager.querySummaryForDevice(
                         ConnectivityManager.TYPE_MOBILE,
@@ -90,16 +91,6 @@ class DataUsageManager(private val context: Context) {
                     )
                     totalMobileBytes = mobileBucket.rxBytes + mobileBucket.txBytes
                 } catch (e: Exception) {}
-
-                try {
-                    val wifiBucket = networkStatsManager.querySummaryForDevice(
-                        ConnectivityManager.TYPE_WIFI,
-                        null,
-                        cycleStart.timeInMillis,
-                        System.currentTimeMillis()
-                    )
-                    totalWifiBytes = wifiBucket.rxBytes + wifiBucket.txBytes
-                } catch (e: Exception) {}
             }
         }
 
@@ -107,6 +98,7 @@ class DataUsageManager(private val context: Context) {
         val capBytes = (capGb * 1024L * 1024L * 1024L).toLong()
         val percentage = if (capBytes > 0) (totalUsedBytes.toFloat() / capBytes.toFloat()) * 100f else 0f
         val remaining = maxOf(0L, capBytes - totalUsedBytes)
+        val capLabel = if (capGb % 1f == 0f) "${capGb.toInt()} GB" else "%.1f GB".format(capGb)
 
         DataCapStatus(
             usedBytes = totalUsedBytes,
@@ -117,7 +109,7 @@ class DataUsageManager(private val context: Context) {
             cycleStartDate = cycleStart.timeInMillis,
             cycleEndDate = cycleEnd.timeInMillis,
             formattedUsed = formatBytes(totalUsedBytes),
-            formattedCap = "${capGb.toInt()} GB",
+            formattedCap = capLabel,
             formattedRemaining = formatBytes(remaining)
         )
     }

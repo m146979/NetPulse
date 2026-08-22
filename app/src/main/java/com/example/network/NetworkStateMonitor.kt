@@ -12,12 +12,9 @@ import android.os.Build
 import android.telephony.TelephonyManager
 import com.example.model.ConnectionType
 import com.example.model.NetworkStatus
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.NetworkInterface
@@ -97,6 +94,10 @@ class NetworkStateMonitor(private val context: Context) {
         }
     }
 
+    fun refreshState() {
+        connectivityManager.activeNetwork?.let { updateNetworkState(it) }
+    }
+
     private fun updateNetworkState(
         network: Network,
         caps: NetworkCapabilities? = null,
@@ -120,9 +121,10 @@ class NetworkStateMonitor(private val context: Context) {
                     connectionType = ConnectionType.WIFI
                     val wifiDetails = extractWifiDetails()
                     networkName = wifiDetails.ssid.ifEmpty { "Wi-Fi Network" }
+                    // WifiManager uses -127 as "unknown" RSSI; do not display it as real value.
+                    signalDbm = if (wifiDetails.rssi > -127) wifiDetails.rssi else null
                     signalLevel = wifiDetails.signalLevel
-                    signalDbm = wifiDetails.rssi
-                    frequencyMhz = wifiDetails.frequency
+                    frequencyMhz = if (wifiDetails.frequency > 0) wifiDetails.frequency else null
                 }
                 capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> {
                     connectionType = ConnectionType.CELLULAR
@@ -195,17 +197,18 @@ class NetworkStateMonitor(private val context: Context) {
                     ssid = ssid.substring(1, ssid.length - 1)
                 }
                 if (ssid == "<unknown ssid>") {
-                    ssid = "Wi-Fi Network"
+                    ssid = "" // Signal that the SSID could not be read (no location permission)
                 }
                 val rssi = connectionInfo.rssi
-                val level = WifiManager.calculateSignalLevel(rssi, 5)
+                val level = if (rssi in -127..-1) WifiManager.calculateSignalLevel(rssi, 5) else 0
                 val freq = connectionInfo.frequency
                 WifiInfoDetails(ssid = ssid, rssi = rssi, signalLevel = level.coerceIn(0, 4), frequency = freq)
             } else {
-                WifiInfoDetails("Wi-Fi", -65, 3, 5000)
+                // No real measurement available: report empty values instead of fake -65 dBm
+                WifiInfoDetails(ssid = "", rssi = -127, signalLevel = 0, frequency = 0)
             }
         } catch (e: Exception) {
-            WifiInfoDetails("Wi-Fi", -65, 3, 5000)
+            WifiInfoDetails(ssid = "", rssi = -127, signalLevel = 0, frequency = 0)
         }
     }
 
@@ -223,8 +226,6 @@ class NetworkStateMonitor(private val context: Context) {
             "Mobile Network"
         }
     }
-
-    private fun extractIpAddresses(linkProperties: LinkProperties?): Pair<String, String?> {
         var ipv4 = ""
         var ipv6: String? = null
 

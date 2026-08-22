@@ -350,4 +350,24 @@
     <string name="cd_offline_icon">وضعیت آفلاین</string>
     <string name="cd_quality_indicator">نشانگر کیفیت</string>
     <string name="cd_speedometer">گیج سرعت‌سنج</string>
+    <!-- Permission banners -->
+    <string name="permission_notif_title">اعلان وضعیت زنده</string>
+    <string name="permission_notif_body">اعلان‌ها را فعال کنید تا کیفیت شبکه، پینگ و سرعت را همیشه در نوار وضعیت ببینید.</string>
+    <string name="permission_notif_action">فعال‌سازی وضعیت زنده</string>
+    <string name="battery_dialog_keep_default">پیش‌فرض بماند</string>
+
+    <!-- Interactive chart -->
+    <string name="chart_latency_trend">روند تاخیر</string>
+    <string name="chart_speed_trend">روند سرعت دانلود</string>
+    <string name="chart_samples_recorded">%1$d نمونه ثبت شده</string>
+    <string name="chart_waiting_data">در انتظار داده زنده...</string>
+
+    <!-- Alert strings -->
+    <string name="notif_alert_packet_loss_title">افت بسته‌ها شناسایی شد</string>
+    <string name="notif_alert_packet_loss_body">%1$d٪ افت بسته (آستانه %2$d٪) در شبکه شما. ازدحام یا سیگنال ضعیف را بررسی کنید.</string>
+    <string name="notif_status_simple">%1$s • %2$s</string>
+
+    <!-- Settings: detailed notification toggle -->
+    <string name="settings_notif_detailed_title">اعلان تفصیلی</string>
+    <string name="settings_notif_detailed_subtitle">نمایش کامل پینگ، جیتر و سرعت در اعلان وضعیت زنده.</string>
 </resources>

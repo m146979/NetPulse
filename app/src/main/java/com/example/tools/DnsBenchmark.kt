@@ -1,18 +1,14 @@
 package com.example.tools
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.Socket
 
 data class DnsProvider(
     val name: String,
@@ -50,7 +46,7 @@ class DnsBenchmark {
         _isBenchmarking.value = true
         _benchmarkProgress.value = 0f
 
-        val providers = getDefaultProviders().toMutableList()
+        val providers = getDefaultProviders()
         val results = mutableListOf<DnsProvider>()
 
         val total = providers.size
@@ -58,7 +54,7 @@ class DnsBenchmark {
             val latencySamples = mutableListOf<Double>()
             // Test 4 passes for each provider
             for (pass in 1..4) {
-                val latency = testDnsLatency(provider.primaryIp)
+                val latency = measureDnsLatency(provider.primaryIp)
                 if (latency > 0) {
                     latencySamples.add(latency)
                 }
@@ -97,15 +93,63 @@ class DnsBenchmark {
         finalResults
     }
 
-    private fun testDnsLatency(dnsIp: String): Double {
+    /**
+     * Performs a REAL DNS query (UDP, type A, "one.one.one.one") against the resolver
+     * instead of a plain TCP connect to port 53, so the reported "DNS latency" is honest.
+     */
+    private fun measureDnsLatency(dnsIp: String): Double {
         val start = System.nanoTime()
         return try {
-            Socket().use { socket ->
-                socket.connect(InetSocketAddress(dnsIp, 53), 1500)
-                (System.nanoTime() - start) / 1_000_000.0
+            DatagramSocket().use { socket ->
+                socket.soTimeout = 2000
+                val id = (System.nanoTime() and 0xFFFF).toInt()
+                val query = buildDnsQuery("one.one.one.one", id)
+                socket.send(DatagramPacket(query, query.size, InetAddress.getByName(dnsIp), 53))
+
+                val buf = ByteArray(512)
+                val response = DatagramPacket(buf, buf.size)
+                socket.receive(response)
+
+                if (response.length > 12) {
+                    val responseId = ((buf[0].toInt() and 0xFF) shl 8) or (buf[1].toInt() and 0xFF)
+                    val rcode = buf[3].toInt() and 0x0F
+                    // Valid DNS response: matching transaction id and a known RCODE
+                    // (0 = NOERROR, 3 = NXDOMAIN — both prove the resolver answered).
+                    if (responseId == id && rcode in 0..3) {
+                        (System.nanoTime() - start) / 1_000_000.0
+                    } else -1.0
+                } else -1.0
             }
         } catch (e: Exception) {
             -1.0
         }
+    }
+
+    private fun buildDnsQuery(name: String, id: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        out.write(id shr 8)
+        out.write(id and 0xFF)
+        out.write(0x01) // flags high: RD=1
+        out.write(0x00) // flags low
+        out.write(0x00)
+        out.write(0x01) // QDCOUNT = 1
+        out.write(0x00)
+        out.write(0x00)
+        out.write(0x00)
+        out.write(0x00)
+        out.write(0x00)
+        out.write(0x00)
+        out.write(0x00)
+        out.write(0x00)
+        for (label in name.split(".")) {
+            out.write(label.length)
+            out.write(label.toByteArray(Charsets.US_ASCII))
+        }
+        out.write(0x00) // root label
+        out.write(0x00)
+        out.write(0x01) // QTYPE = A
+        out.write(0x00)
+        out.write(0x01) // QCLASS = IN
+        return out.toByteArray()
     }
 }

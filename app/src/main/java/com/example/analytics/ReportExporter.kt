@@ -35,12 +35,20 @@ class ReportExporter(private val context: Context) {
                 writer.append("${r.uploadMbps},")
                 writer.append("${r.packetLossPercent},")
                 writer.append("${r.qualityLevel},")
-                writer.append("\"${r.connectionType}\",")
-                writer.append("\"${r.networkName}\",")
-                writer.append("\"${r.ipAddress}\"\n")
+                writer.append("${csvEscape(r.connectionType)},")
+                writer.append("${csvEscape(r.networkName)},")
+                writer.append("${csvEscape(r.ipAddress)}\n")
             }
         }
         file
+    }
+
+    private fun csvEscape(value: String): String {
+        // Quote fields that contain separators, quotes or newlines (RFC 4180).
+        if (value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
+            return "\"" + value.replace("\"", "\"\"") + "\""
+        }
+        return value
     }
 
     suspend fun generateSummaryReportText(startTime: Long, endTime: Long): String = withContext(Dispatchers.IO) {
@@ -82,6 +90,26 @@ class ReportExporter(private val context: Context) {
             putExtra(Intent.EXTRA_TITLE, title)
             putExtra(Intent.EXTRA_SUBJECT, title)
             type = "text/plain"
+        }
+        val shareIntent = Intent.createChooser(sendIntent, title).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        context.startActivity(shareIntent)
+    }
+
+    /**
+     * Shares the generated CSV file as an attachment (using the FileProvider declared
+     * in the manifest). Previously the CSV export button only shared plain text.
+     */
+    fun shareExportFile(context: Context, file: File, title: String = "NetPulse Telemetry CSV") {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val sendIntent = Intent().apply {
+            action = Intent.ACTION_SEND
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TITLE, title)
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            type = "text/csv"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         val shareIntent = Intent.createChooser(sendIntent, title).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK

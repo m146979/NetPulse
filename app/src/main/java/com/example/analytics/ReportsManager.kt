@@ -42,15 +42,16 @@ class ReportsManager(private val database: AppDatabase) {
         val sevenDaysAgo = System.currentTimeMillis() - 7 * 24 * 3600 * 1000L
         val records = database.netPulseDao().getRecordsSince(sevenDaysAgo).firstOrNull() ?: emptyList()
 
+        // No fabricated stats: return honest zeroed rows when there is no data yet.
         if (records.isEmpty()) {
             return@withContext (0..23).map { hour ->
                 HourlyPerformance(
                     hour = hour,
                     hourLabel = "%02d:00".format(hour),
-                    avgPingMs = 25.0 + (hour % 6) * 3,
-                    avgDownloadMbps = 45.0 + (24 - hour) * 1.5,
+                    avgPingMs = 0.0,
+                    avgDownloadMbps = 0.0,
                     sampleCount = 0,
-                    isBestHour = (hour in 2..6)
+                    isBestHour = false
                 )
             }
         }
@@ -89,6 +90,18 @@ class ReportsManager(private val database: AppDatabase) {
         val sevenDaysAgo = System.currentTimeMillis() - 7 * 24 * 3600 * 1000L
         val wifiStats = database.netPulseDao().getStatsByType("Wi-Fi", sevenDaysAgo).firstOrNull()
         val mobileStats = database.netPulseDao().getStatsByType("Mobile Data", sevenDaysAgo).firstOrNull()
+
+        // No fabricated stats: when there is not enough data, say so instead of inventing
+        // "Wi-Fi is 2.3x faster" comparisons.
+        if (wifiStats == null && mobileStats == null) {
+            return@withContext NetworkComparison(
+                wifiStats = null,
+                mobileStats = null,
+                recommendation = "Not enough data yet - keep the monitor running to compare Wi-Fi and mobile.",
+                pingDifferencePercent = 0.0,
+                speedMultiplier = 1.0
+            )
+        }
 
         val wifiPing = wifiStats?.avgPing ?: 22.0
         val mobilePing = mobileStats?.avgPing ?: 55.0

@@ -13,10 +13,12 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.example.MainActivity
 import com.example.R
+import com.example.data.preferences.AppSettings
 import com.example.data.repository.NetPulseRepository
 import com.example.model.NetworkStatus
 import com.example.model.QualityLevel
 import com.example.model.QualityMetrics
+import com.example.receiver.DailySummaryScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,15 +31,18 @@ class NetPulseMonitorService : Service() {
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
     private lateinit var repository: NetPulseRepository
     private lateinit var notificationManager: NotificationManager
+    private lateinit var appSettings: AppSettings
     private var isPaused = false
 
     override fun onCreate() {
         super.onCreate()
         repository = NetPulseRepository.getInstance(this)
+        appSettings = AppSettings.getInstance(this)
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         createNotificationChannel()
         startForegroundServiceWithNotification()
         observeNetworkAndQuality()
+        DailySummaryScheduler.schedule(this)
     }
 
     private fun createNotificationChannel() {
@@ -62,11 +67,13 @@ class NetPulseMonitorService : Service() {
             metrics = repository.latestMetrics.value
         )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        // FOREGROUND_SERVICE_TYPE_SPECIAL_USE only exists on API 34+; on older
+        // versions the manifest type is used when calling without an explicit type.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
                 NOTIFICATION_ID,
                 initialNotification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             )
         } else {
             startForeground(NOTIFICATION_ID, initialNotification)
@@ -137,11 +144,11 @@ class NetPulseMonitorService : Service() {
         }
 
         val qualityDot = when (metrics.qualityLevel) {
-            QualityLevel.EXCELLENT -> "🟢"
-            QualityLevel.GOOD -> "🔵"
-            QualityLevel.FAIR -> "🟡"
-            QualityLevel.POOR -> "🔴"
-            QualityLevel.OFFLINE -> "⚪"
+            QualityLevel.EXCELLENT -> "\uD83D\uDFE2"
+            QualityLevel.GOOD -> "\uD83D\uDD35"
+            QualityLevel.FAIR -> "\uD83D\uDFE1"
+            QualityLevel.POOR -> "\uD83D\uDD34"
+            QualityLevel.OFFLINE -> "\u26AA"
         }
 
         val connName = when (status.connectionType) {
@@ -156,11 +163,16 @@ class NetPulseMonitorService : Service() {
         val title = if (status.isConnected) {
             getString(R.string.notif_status_title, qualityDot, connName, "${metrics.pingMs.toInt()} ms")
         } else {
-            "⚪ " + getString(R.string.conn_offline)
+            "\u26AA " + getString(R.string.conn_offline)
         }
 
+        // notificationDetailed setting is now honored: simple vs. detailed body
         val content = if (status.isConnected) {
-            getString(R.string.notif_status_content, metrics.pingMs.toInt(), metrics.jitterMs.toInt(), metrics.downloadMbps)
+            if (appSettings.settingsFlow.value.notificationDetailed) {
+                getString(R.string.notif_status_content, metrics.pingMs.toInt(), metrics.jitterMs.toInt(), metrics.downloadMbps)
+            } else {
+                getString(R.string.notif_status_simple, "${metrics.pingMs.toInt()} ms", "${metrics.downloadMbps} Mbps")
+            }
         } else {
             getString(R.string.notif_status_offline_content)
         }
@@ -203,6 +215,13 @@ class NetPulseMonitorService : Service() {
                     repository.runFullSpeedAndLatencyTest()
                 }
             }
+        }
+
+        // If background monitoring was switched off, never let START_STICKY revive the service.
+        if (!appSettings.settingsFlow.value.backgroundMonitoringEnabled) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
         }
         return START_STICKY
     }

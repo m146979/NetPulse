@@ -66,7 +66,7 @@ class LanScanner {
                 deviceType = "Wi-Fi Router"
             )
             devices.add(gatewayDev)
-            _discoveredDevices.value = devices.toList()
+            _discoveredDevices.value = devices.sortedBy { ipSortKey(it.ipAddress) }.toList()
         }
 
         // Scan host range 1..254 in chunks
@@ -91,7 +91,7 @@ class LanScanner {
 
             if (chunkResults.isNotEmpty()) {
                 devices.addAll(chunkResults)
-                _discoveredDevices.value = devices.sortedBy { it.ipAddress }.toList()
+                _discoveredDevices.value = devices.sortedBy { ipSortKey(it.ipAddress) }.toList()
             }
 
             _scanProgress.value = chunkEnd.toFloat() / totalHosts
@@ -99,7 +99,12 @@ class LanScanner {
 
         _isScanning.value = false
         _scanProgress.value = 1f
-        devices.toList()
+        devices.sortedBy { ipSortKey(it.ipAddress) }
+    }
+
+    /** Numeric sort key so 192.168.1.10 is not listed before 192.168.1.2 (string ordering bug). */
+    private fun ipSortKey(ip: String): Int {
+        return ip.substringAfterLast(".").toIntOrNull() ?: 0
     }
 
     private fun probeHost(ip: String): LanDevice? {

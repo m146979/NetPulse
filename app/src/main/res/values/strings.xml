@@ -350,4 +350,24 @@
     <string name="cd_offline_icon">Offline Status</string>
     <string name="cd_quality_indicator">Quality Indicator</string>
     <string name="cd_speedometer">Speedometer Gauge</string>
+    <!-- Permission banners (previously hardcoded in English) -->
+    <string name="permission_notif_title">Live Status Notification</string>
+    <string name="permission_notif_body">Enable notifications to see your live network quality, ping, and speed in the status bar at all times.</string>
+    <string name="permission_notif_action">Enable Live Status</string>
+    <string name="battery_dialog_keep_default">Keep Default</string>
+
+    <!-- Interactive chart (previously hardcoded in English) -->
+    <string name="chart_latency_trend">Latency Trend</string>
+    <string name="chart_speed_trend">Download Speed Trend</string>
+    <string name="chart_samples_recorded">%1$d samples recorded</string>
+    <string name="chart_waiting_data">Awaiting live data...</string>
+
+    <!-- Alert strings -->
+    <string name="notif_alert_packet_loss_title">Packet Loss Detected</string>
+    <string name="notif_alert_packet_loss_body">%1$d%% packet loss (threshold %2$d%%) on your network. Check for congestion or weak signal.</string>
+    <string name="notif_status_simple">%1$s • %2$s</string>
+
+    <!-- Settings: detailed notification toggle -->
+    <string name="settings_notif_detailed_title">Detailed Notification</string>
+    <string name="settings_notif_detailed_subtitle">Show full ping, jitter and speed in the live status notification.</string>
 </resources>

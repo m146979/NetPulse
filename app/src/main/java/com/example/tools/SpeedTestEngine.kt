@@ -32,6 +32,7 @@ data class SpeedTestState(
     val jitterMs: Double = 0.0,
     val downloadMbps: Double = 0.0,
     val uploadMbps: Double = 0.0,
+    val packetLossPercent: Double = 0.0,
     val errorMessage: String? = null
 )
 
@@ -46,15 +47,21 @@ class SpeedTestEngine {
         try {
             // Phase 1: Ping
             val pingTimes = mutableListOf<Double>()
-            for (i in 1..5) {
+            val pingAttempts = 5
+            var pingSuccesses = 0
+            for (i in 1..pingAttempts) {
                 val ping = measureSocketLatency("1.1.1.1", 53)
-                if (ping > 0) pingTimes.add(ping)
+                if (ping > 0) {
+                    pingTimes.add(ping)
+                    pingSuccesses++
+                }
                 _state.value = _state.value.copy(
                     progress = 0.05f + (i * 0.03f),
                     pingMs = if (pingTimes.isNotEmpty()) pingTimes.average() else 25.0
                 )
             }
             val avgPing = if (pingTimes.isNotEmpty()) pingTimes.average() else 25.0
+            val packetLoss = ((pingAttempts - pingSuccesses).toDouble() / pingAttempts) * 100.0
 
             // Phase 2: Jitter
             _state.value = _state.value.copy(phase = SpeedTestPhase.JITTER, progress = 0.25f)
@@ -94,7 +101,8 @@ class SpeedTestEngine {
                 downloadMbps = downloadSpeed,
                 uploadMbps = uploadSpeed,
                 pingMs = avgPing,
-                jitterMs = jitter
+                jitterMs = jitter,
+                packetLossPercent = packetLoss
             )
             _state.value = finalState
             finalState
@@ -165,6 +173,8 @@ class SpeedTestEngine {
             }
         }
 
+        if (totalBytesRead == 0L) return 0.0 // Honest failure value instead of a fabricated speed
+
         val totalTimeSec = max(0.5, (System.currentTimeMillis() - startTime) / 1000.0)
         val calculatedMbps = (totalBytesRead * 8.0) / (totalTimeSec * 1_000_000.0)
         return (max(calculatedMbps, peakSpeed) * 10).toInt() / 10.0
@@ -209,10 +219,10 @@ class SpeedTestEngine {
             outputStream.close()
             connection.disconnect()
         } catch (e: Exception) {
-            // Heuristic estimate based on socket bandwidth if cloudflare post fails
-            val simulated = max(5.0, _state.value.downloadMbps * 0.4)
-            return (simulated * 10).toInt() / 10.0
+            return 0.0 // Honest failure value instead of a fabricated speed
         }
+
+        if (totalBytesWritten == 0L) return 0.0
 
         val totalTimeSec = max(0.4, (System.currentTimeMillis() - startTime) / 1000.0)
         val calculatedMbps = (totalBytesWritten * 8.0) / (totalTimeSec * 1_000_000.0)

@@ -1,9 +1,14 @@
 package com.example.service
 
 import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -17,6 +22,7 @@ import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.app.NotificationCompat
 import com.example.R
 import com.example.data.preferences.AppSettings
 import com.example.data.repository.NetPulseRepository
@@ -41,11 +47,52 @@ class GamingOverlayService : Service() {
         appSettings = AppSettings.getInstance(this)
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
+        // Foreground service so the HUD survives backgrounding (previously the overlay
+        // silently disappeared when the process was killed).
+        startAsForeground()
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.canDrawOverlays(this)) {
             showFloatingOverlay()
             observeMetrics()
         } else {
+            // No overlay permission: do not silently keep a pointless foreground service.
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            appSettings.updateGamingOverlay(false)
             stopSelf()
+        }
+    }
+
+    private fun startAsForeground() {
+        createNotificationChannel()
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_good)
+            .setContentTitle(getString(R.string.dashboard_hud_title))
+            .setContentText(getString(R.string.dashboard_hud_desc))
+            .setOngoing(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .build()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.dashboard_hud_title),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = getString(R.string.dashboard_hud_desc)
+                setShowBadge(false)
+                enableVibration(false)
+                setSound(null, null)
+            }
+            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
         }
     }
 
@@ -111,7 +158,7 @@ class GamingOverlayService : Service() {
         }
 
         val closeButton = TextView(this).apply {
-            text = " ✕ "
+            text = " \u2715 "
             setTextColor(Color.parseColor("#64748B"))
             textSize = 13f
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -128,7 +175,7 @@ class GamingOverlayService : Service() {
         container.addView(jitterTextView)
         container.addView(closeButton)
 
-        // Dragging gesture
+        // Dragging gesture (clamped to screen bounds so the HUD can't be lost off-screen)
         var initialX = 0
         var initialY = 0
         var initialTouchX = 0f
@@ -144,8 +191,11 @@ class GamingOverlayService : Service() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    params.x = initialX + (event.rawX - initialTouchX).toInt()
-                    params.y = initialY + (event.rawY - initialTouchY).toInt()
+                    val displayMetrics = resources.displayMetrics
+                    val maxX = (displayMetrics.widthPixels - container.width).coerceAtLeast(0)
+                    val maxY = (displayMetrics.heightPixels - container.height).coerceAtLeast(0)
+                    params.x = (initialX + (event.rawX - initialTouchX).toInt()).coerceIn(0, maxX)
+                    params.y = (initialY + (event.rawY - initialTouchY).toInt()).coerceIn(0, maxY)
                     windowManager.updateViewLayout(container, params)
                     true
                 }
@@ -179,7 +229,7 @@ class GamingOverlayService : Service() {
                 val jitterStr = com.example.util.NumberFormatterHelper.formatNumber(metrics.jitterMs.toInt(), usePersianDigits)
                 ping?.text = "$pingStr ms"
                 ping?.setTextColor(qualityColor)
-                jitter?.text = " • Jitter: $jitterStr ms"
+                jitter?.text = " \u2022 Jitter: $jitterStr ms"
             }
         }
     }
@@ -192,14 +242,22 @@ class GamingOverlayService : Service() {
                 windowManager.removeView(it)
             } catch (e: Exception) {}
         }
+        stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        const val CHANNEL_ID = "netpulse_gaming_overlay_channel"
+        const val NOTIFICATION_ID = 1002
+
         fun start(context: Context) {
             val intent = Intent(context, GamingOverlayService::class.java)
-            context.startService(intent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
         }
 
         fun stop(context: Context) {
