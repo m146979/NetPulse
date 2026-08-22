@@ -10,7 +10,7 @@ data class AppSettingsData(
     val appLanguage: String = "SYSTEM", // "SYSTEM", "en", "fa"
     val usePersianDigits: Boolean = false,
     val calendarType: String = "GREGORIAN", // "GREGORIAN", "JALALI"
-    val samplingIntervalSeconds: Int = 15,
+    val samplingIntervalSeconds: Int = 60,
     val backgroundMonitoringEnabled: Boolean = true,
     val autoStartOnBoot: Boolean = true,
     val notificationDetailed: Boolean = true,
@@ -46,7 +46,7 @@ class AppSettings(context: Context) {
             appLanguage = lang,
             usePersianDigits = prefs.getBoolean(KEY_PERSIAN_DIGITS, defaultDigits),
             calendarType = prefs.getString(KEY_CALENDAR_TYPE, defaultCal) ?: defaultCal,
-            samplingIntervalSeconds = prefs.getInt(KEY_INTERVAL, 15),
+            samplingIntervalSeconds = prefs.getInt(KEY_INTERVAL, 60),
             backgroundMonitoringEnabled = prefs.getBoolean(KEY_BG_MONITORING, true),
             autoStartOnBoot = prefs.getBoolean(KEY_BOOT_START, true),
             notificationDetailed = prefs.getBoolean(KEY_NOTIF_DETAILED, true),

@@ -17,6 +17,7 @@ class ExampleInstrumentedTest {
   fun useAppContext() {
     // Context of the app under test.
     val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-    assertEquals("com.example", appContext.packageName)
+    // applicationId is com.aistudio.netpulse.kpvrx (was incorrectly asserted as com.example)
+    assertEquals("com.aistudio.netpulse.kpvrx", appContext.packageName)
   }
 }

@@ -51,7 +51,7 @@ class QualitySampler {
             }
         }
 
-        // If socket latency failed, try lightweight HTTP HEAD probe
+        // If socket latency failed entirely, try a lightweight HTTP HEAD probe
         if (pingSamples.isEmpty()) {
             val httpLatency = measureHttpHeadLatency("https://www.google.com/generate_204")
             if (httpLatency != null) {
@@ -76,25 +76,33 @@ class QualitySampler {
         val jitter = calculateJitter(pingSamples)
         val packetLoss = ((totalAttempts - successPings).toDouble() / totalAttempts.toDouble()) * 100.0
 
-        // Speed sampling: lightweight sample (e.g. 200KB chunk)
-        val downloadMbps = sampleDownloadSpeed(isQuickProbe)
-        val uploadMbps = if (isQuickProbe) (downloadMbps * 0.35).coerceAtLeast(1.0) else sampleUploadSpeed()
-
-        val quality = evaluateQuality(avgPing, jitter, downloadMbps, packetLoss)
+        // Quick probes are ping-only to keep data/battery usage near zero.
+        // Speeds are measured separately by sampleSpeedQuick() and only occasionally
+        // in the repository loop (and in full manual tests).
+        val quality = evaluateQuality(avgPing, jitter, 0.0, packetLoss)
 
         QualityMetrics(
             pingMs = (avgPing * 10).toInt() / 10.0,
             jitterMs = (jitter * 10).toInt() / 10.0,
-            downloadMbps = (downloadMbps * 10).toInt() / 10.0,
-            uploadMbps = (uploadMbps * 10).toInt() / 10.0,
+            downloadMbps = 0.0,
+            uploadMbps = 0.0,
             packetLossPercent = packetLoss,
             qualityLevel = quality,
             timestamp = System.currentTimeMillis()
         )
     }
 
-    fun calculateQuality(ping: Double, jitter: Double, packetLoss: Double): QualityLevel {
-        return evaluateQuality(ping, jitter, 30.0, packetLoss)
+    /**
+     * Real, tiny speed measurement (64 KB download) used occasionally by the
+     * periodic sampler. Returns (downloadMbps, 0.0) and 0.0 on failure.
+     */
+    suspend fun sampleSpeedQuick(): Pair<Double, Double> = withContext(Dispatchers.IO) {
+        val download = sampleDownloadSpeed(65536)
+        download to 0.0
+    }
+
+    fun calculateQuality(ping: Double, jitter: Double, download: Double, packetLoss: Double): QualityLevel {
+        return evaluateQuality(ping, jitter, download, packetLoss)
     }
 
     private fun measureSocketLatency(host: String, port: Int): Double? {
@@ -137,8 +145,8 @@ class QualitySampler {
         return totalDiff / (samples.size - 1)
     }
 
-    private fun sampleDownloadSpeed(isQuickProbe: Boolean): Double {
-        val testUrl = "https://speed.cloudflare.com/__down?bytes=${if (isQuickProbe) 250000 else 750000}"
+    private fun sampleDownloadSpeed(bytes: Int): Double {
+        val testUrl = "https://speed.cloudflare.com/__down?bytes=$bytes"
         return try {
             val request = Request.Builder()
                 .url(testUrl)
@@ -147,18 +155,20 @@ class QualitySampler {
             val start = System.nanoTime()
             client.newCall(request).execute().use { response ->
                 val body = response.body
-                if (body != null) {
-                    val bytes = body.bytes()
+                if (body != null && response.isSuccessful) {
+                    val loaded = body.bytes()
                     val durationSec = (System.nanoTime() - start) / 1_000_000_000.0
-                    if (durationSec > 0.05) {
-                        val bits = bytes.size * 8.0
+                    if (durationSec > 0.05 && loaded.size > 0) {
+                        val bits = loaded.size * 8.0
+                        // Small payloads (quick probe) saturate at the connection's slow-start
+                        // ceiling; still a real measurement.
                         val mbps = (bits / 1_000_000.0) / durationSec
                         mbps.coerceIn(0.5, 950.0)
-                    } else 25.0
-                } else 15.0
+                    } else 0.0
+                } else 0.0
             }
         } catch (e: Exception) {
-            18.5
+            0.0 // Honest failure value instead of a fabricated speed
         }
     }
 
@@ -175,24 +185,38 @@ class QualitySampler {
             val start = System.nanoTime()
             client.newCall(request).execute().use { response ->
                 val durationSec = (System.nanoTime() - start) / 1_000_000_000.0
-                if (durationSec > 0.05) {
+                if (response.isSuccessful && durationSec > 0.05) {
                     val bits = payload.size * 8.0
                     val mbps = (bits / 1_000_000.0) / durationSec
                     mbps.coerceIn(0.5, 450.0)
-                } else 10.0
+                } else 0.0
             }
         } catch (e: Exception) {
-            9.2
+            0.0 // Honest failure value instead of a fabricated speed
         }
     }
 
-    private fun evaluateQuality(
+    fun evaluateQuality(
         ping: Double,
         jitter: Double,
         download: Double,
         packetLoss: Double
     ): QualityLevel {
         if (packetLoss > 40.0) return QualityLevel.POOR
+        if (packetLoss > 0 && packetLoss >= 15.0) return QualityLevel.POOR
+        if (packetLoss > 0 && packetLoss >= 5.0) return QualityLevel.FAIR
+
+        // When no speed measurement is available (e.g. quick probe speed failed),
+        // grade by latency/jitter only but never claim EXCELLENT.
+        if (download <= 0.5) {
+            return when {
+                ping < 45.0 && jitter < 8.0 -> QualityLevel.GOOD
+                ping < 90.0 && jitter < 20.0 -> QualityLevel.FAIR
+                ping < 160.0 && jitter < 40.0 -> QualityLevel.FAIR
+                else -> QualityLevel.POOR
+            }
+        }
+
         return when {
             ping < 45.0 && jitter < 8.0 && download >= 30.0 -> QualityLevel.EXCELLENT
             ping < 90.0 && jitter < 20.0 && download >= 12.0 -> QualityLevel.GOOD

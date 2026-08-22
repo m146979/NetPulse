@@ -14,9 +14,10 @@ import com.example.data.db.DisconnectionEventEntity
 import com.example.data.preferences.AppSettings
 import com.example.model.NetworkStatus
 import com.example.model.QualityMetrics
+import com.example.tools.DataCapStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -29,7 +30,12 @@ class AlertsEngine(private val context: Context) {
 
     private var previousWasConnected = true
     private var lastHighLatencyAlertTime = 0L
+    private var lastPacketLossAlertTime = 0L
     private var lastDisconnectTime = 0L
+
+    // Data cap alert deduplication (resets when the billing cycle changes)
+    private var lastDataCapAlertedPercent = -1
+    private var lastDataCapCycleStart = -1L
 
     init {
         createAlertNotificationChannels()
@@ -138,7 +144,9 @@ class AlertsEngine(private val context: Context) {
         }
 
         // Check Latency Threshold Alert
-        if (status.isConnected && metrics.pingMs > settings.latencyAlertThresholdMs) {
+        if (status.isConnected && settings.latencyAlertThresholdMs > 0 &&
+            metrics.pingMs > settings.latencyAlertThresholdMs
+        ) {
             val now = System.currentTimeMillis()
             // Cooldown of 5 minutes between high ping notifications
             if (now - lastHighLatencyAlertTime > 5 * 60 * 1000L) {
@@ -156,6 +164,50 @@ class AlertsEngine(private val context: Context) {
                     notificationId = NOTIF_ID_HIGH_LATENCY
                 )
             }
+        }
+
+        // Check Packet Loss Threshold Alert (previously unimplemented)
+        if (status.isConnected && settings.packetLossAlertThresholdPercent > 0 &&
+            metrics.packetLossPercent >= settings.packetLossAlertThresholdPercent
+        ) {
+            val now = System.currentTimeMillis()
+            if (now - lastPacketLossAlertTime > 5 * 60 * 1000L) {
+                lastPacketLossAlertTime = now
+                val title = context.getString(R.string.notif_alert_packet_loss_title)
+                val body = context.getString(
+                    R.string.notif_alert_packet_loss_body,
+                    metrics.packetLossPercent.toInt(),
+                    settings.packetLossAlertThresholdPercent
+                )
+                sendAlertNotification(
+                    title = title,
+                    message = body,
+                    notificationId = NOTIF_ID_PACKET_LOSS
+                )
+            }
+        }
+    }
+
+    /**
+     * Sends a data-cap warning when usage crosses 80%, 95% or 100% of the cap.
+     * Each threshold is only notified once per billing cycle.
+     */
+    fun checkDataCap(status: DataCapStatus, alertsEnabled: Boolean) {
+        if (!alertsEnabled) return
+
+        if (lastDataCapCycleStart != status.cycleStartDate) {
+            // New billing cycle: allow all thresholds again
+            lastDataCapCycleStart = status.cycleStartDate
+            lastDataCapAlertedPercent = -1
+        }
+
+        val percentage = status.percentageUsed.toInt()
+        val thresholds = listOf(80, 95, 100)
+        val reached = thresholds.filter { percentage >= it && it > lastDataCapAlertedPercent }
+        if (reached.isNotEmpty()) {
+            val threshold = reached.max()
+            lastDataCapAlertedPercent = threshold
+            sendDataCapAlert(threshold, status.usedBytes / (1024f * 1024f * 1024f), status.capBytes / (1024f * 1024f * 1024f))
         }
     }
 
@@ -184,6 +236,62 @@ class AlertsEngine(private val context: Context) {
             .build()
 
         notificationManager.notify(NOTIF_ID_DATA_CAP, notification)
+    }
+
+    /**
+     * Posts the daily reliability summary (previously only the channel existed).
+     * Called by [com.example.receiver.DailySummaryReceiver] once per day.
+     */
+    suspend fun postDailySummary() {
+        val settings = appSettings.settingsFlow.value
+        if (!settings.dailySummaryAlertEnabled) return
+
+        val startOfToday = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        val stats = appDatabase.netPulseDao().getStatsSince(startOfToday).firstOrNull()
+        val disconnections = appDatabase.netPulseDao().getDisconnectionsSince(startOfToday)
+            .firstOrNull() ?: emptyList()
+        val totalDowntimeSec = disconnections.sumOf { it.durationSeconds }
+
+        val drops = disconnections.size
+        val avgPing = (stats?.avgPing ?: 0.0).toInt()
+        val maxDownload = stats?.maxDownload ?: 0.0
+        val downtime = "${totalDowntimeSec / 60}m ${totalDowntimeSec % 60}s"
+
+        val title = context.getString(R.string.notif_daily_summary_title)
+        val message = context.getString(
+            R.string.notif_daily_summary_body,
+            avgPing,
+            maxDownload,
+            drops,
+            downtime
+        )
+
+        val openAppIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            105,
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_DAILY_SUMMARY)
+            .setSmallIcon(R.drawable.ic_stat_good)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+
+        notificationManager.notify(NOTIF_ID_DAILY_SUMMARY, notification)
     }
 
     private fun sendAlertNotification(title: String, message: String, notificationId: Int) {
@@ -218,6 +326,7 @@ class AlertsEngine(private val context: Context) {
         const val NOTIF_ID_HIGH_LATENCY = 2002
         const val NOTIF_ID_DATA_CAP = 2003
         const val NOTIF_ID_DAILY_SUMMARY = 2004
+        const val NOTIF_ID_PACKET_LOSS = 2005
 
         @Volatile
         private var INSTANCE: AlertsEngine? = null

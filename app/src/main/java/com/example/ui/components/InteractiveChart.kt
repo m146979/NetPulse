@@ -42,9 +42,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.db.NetPulseEntity
 import com.example.ui.theme.BorderGlass
 import java.text.SimpleDateFormat
@@ -75,7 +77,7 @@ fun InteractiveChart(
     }
 
     val unit = if (isPingChart) "ms" else "Mbps"
-    val title = if (isPingChart) "Latency Trend" else "Download Speed Trend"
+    val title = if (isPingChart) stringResource(R.string.chart_latency_trend) else stringResource(R.string.chart_speed_trend)
 
     val maxVal = remember(dataPoints) {
         val highest = dataPoints.maxOfOrNull { it.second } ?: 100.0
@@ -121,7 +123,11 @@ fun InteractiveChart(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (dataPoints.isNotEmpty()) "${dataPoints.size} samples recorded" else "Awaiting live data...",
+                        text = if (dataPoints.isNotEmpty()) {
+                            stringResource(R.string.chart_samples_recorded, dataPoints.size)
+                        } else {
+                            stringResource(R.string.chart_waiting_data)
+                        },
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -157,7 +163,7 @@ fun InteractiveChart(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Collecting network samples...",
+                        text = stringResource(R.string.chart_waiting_data),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )

@@ -43,9 +43,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.ui.theme.CyanNeon
 import com.example.ui.theme.QualityFair
 
@@ -75,20 +77,20 @@ fun NotificationPermissionCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.NotificationsActive,
-                    contentDescription = "Notification",
+                    contentDescription = stringResource(R.string.permission_notif_title),
                     tint = CyanNeon,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Live Status Notification",
+                    text = stringResource(R.string.permission_notif_title),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Enable notifications to see your live network quality, ping, and speed in the status bar at all times.",
+                text = stringResource(R.string.permission_notif_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -104,7 +106,7 @@ fun NotificationPermissionCard(
                 ),
                 shape = RoundedCornerShape(10.dp)
             ) {
-                Text("Enable Live Status", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.permission_notif_action), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -121,27 +123,27 @@ fun BatteryOptimizationDialog(
         icon = {
             Icon(
                 imageVector = Icons.Default.BatteryAlert,
-                contentDescription = "Battery Optimization",
+                contentDescription = stringResource(R.string.battery_dialog_title),
                 tint = QualityFair,
                 modifier = Modifier.size(32.dp)
             )
         },
         title = {
             Text(
-                text = "Uninterrupted Monitoring",
+                text = stringResource(R.string.battery_dialog_title),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
             )
         },
         text = {
             Column {
                 Text(
-                    text = "Android battery management may pause background monitoring when the device enters sleep mode.",
+                    text = stringResource(R.string.battery_dialog_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "To guarantee 24/7 real-time speed and latency tracking, you can exempt NetPulse from battery restrictions.",
+                    text = stringResource(R.string.battery_dialog_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -168,12 +170,12 @@ fun BatteryOptimizationDialog(
                     contentColor = Color.Black
                 )
             ) {
-                Text("Open Settings", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.battery_dialog_exempt_button), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Keep Default")
+                Text(stringResource(R.string.battery_dialog_keep_default))
             }
         }
     )

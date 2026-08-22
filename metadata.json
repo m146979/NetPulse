@@ -2,6 +2,5 @@
   "name": "NetPulse",
   "description": "Real-time network monitor, latency tracker, quality analyzer, and background speed visualizer.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
-

@@ -439,13 +439,13 @@ fun DashboardScreen(
             val signalVal = if (status.signalStrengthDbm != null) {
                 NumberFormatterHelper.formatNumber(status.signalStrengthDbm, usePersianDigits)
             } else {
-                NumberFormatterHelper.formatNumber(status.signalLevel * 25, usePersianDigits)
+                "--"
             }
             val signalDbmStr = if (status.signalStrengthDbm != null) NumberFormatterHelper.formatNumber(status.signalStrengthDbm, usePersianDigits) else "--"
             MetricCard(
                 title = stringResource(R.string.metric_signal_title),
                 value = signalVal,
-                unit = if (status.signalStrengthDbm != null) "dBm" else "%",
+                unit = if (status.signalStrengthDbm != null) "dBm" else "",
                 icon = if (status.connectionType == ConnectionType.WIFI) Icons.Default.Wifi else Icons.Default.SignalCellular4Bar,
                 accentColor = QualityExcellent,
                 subtitle = stringResource(R.string.metric_signal_bars, status.signalLevel, signalDbmStr),

@@ -20,6 +20,7 @@ import com.example.model.DnsLookupResult
 import com.example.model.NetworkStatus
 import com.example.model.PingResult
 import com.example.model.QualityMetrics
+import com.example.receiver.DailySummaryScheduler
 import com.example.service.GamingOverlayService
 import com.example.service.NetPulseMonitorService
 import com.example.tools.AppDataUsage
@@ -151,6 +152,7 @@ class NetPulseViewModel(application: Application) : AndroidViewModel(application
                 NetPulseMonitorService.startService(application)
             } catch (e: Exception) {}
         }
+        DailySummaryScheduler.schedule(application)
         fetchPublicIp()
         loadAnalyticsData()
         loadDataUsageInfo()
@@ -213,13 +215,16 @@ class NetPulseViewModel(application: Application) : AndroidViewModel(application
     fun loadDataUsageInfo() {
         viewModelScope.launch {
             val settings = appSettings.value
-            _dataCapStatus.value = repository.dataUsageManager.getMonthlyDataCapStatus(
+            val status = repository.dataUsageManager.getMonthlyDataCapStatus(
                 capGb = settings.monthlyDataCapGb,
                 billingDay = settings.billingCycleStartDay
             )
+            _dataCapStatus.value = status
             _appDataUsageList.value = repository.dataUsageManager.getPerAppDataUsage(
                 billingDay = settings.billingCycleStartDay
             )
+            // Data cap alerts (80% / 95% / 100%), previously wired to nothing.
+            repository.alertsEngine.checkDataCap(status, settings.dataCapAlertsEnabled)
         }
     }
 
@@ -234,8 +239,13 @@ class NetPulseViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun toggleGamingOverlay(context: Context, enabled: Boolean) {
+        if (enabled && !hasOverlayPermission(context)) {
+            // Leave the setting off until the user grants the overlay permission.
+            repository.appSettings.updateGamingOverlay(false)
+            return
+        }
         repository.appSettings.updateGamingOverlay(enabled)
-        if (enabled && hasOverlayPermission(context)) {
+        if (enabled) {
             GamingOverlayService.start(context)
         } else {
             GamingOverlayService.stop(context)
@@ -274,8 +284,8 @@ class NetPulseViewModel(application: Application) : AndroidViewModel(application
             val range = selectedTimeRange.value
             val start = System.currentTimeMillis() - range.durationMillis
             val end = System.currentTimeMillis()
-            val text = repository.reportExporter.generateSummaryReportText(start, end)
-            repository.reportExporter.shareExport(context, text, "NetPulse Telemetry Report")
+            val csvFile = repository.reportExporter.generateCsvExport(start, end)
+            repository.reportExporter.shareExportFile(context, csvFile, "NetPulse Telemetry CSV")
         }
     }
 
@@ -309,6 +319,10 @@ class NetPulseViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun refreshNetworkState() {
+        repository.refreshNetworkState()
+    }
+
     fun updateSamplingInterval(seconds: Int) {
         repository.appSettings.updateSamplingInterval(seconds)
         repository.startPeriodicSampling()
@@ -319,6 +333,7 @@ class NetPulseViewModel(application: Application) : AndroidViewModel(application
         val app = getApplication<Application>()
         if (enabled) {
             NetPulseMonitorService.startService(app)
+            repository.startPeriodicSampling()
         } else {
             NetPulseMonitorService.stopService(app)
         }

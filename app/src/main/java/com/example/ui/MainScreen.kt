@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -152,6 +153,35 @@ fun MainScreen(
         }
     }
 
+    // Location permission is required on Android 8.1+ to read the Wi-Fi SSID/RSSI.
+    var hasLocationPermission by remember {
+        mutableStateOf(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+                (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+        )
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        hasLocationPermission = grants.values.any { it }
+        if (hasLocationPermission) viewModel.refreshNetworkState()
+    }
+
+    LaunchedEffect(networkStatus.connectionType, networkStatus.networkName, hasLocationPermission) {
+        val ssidUnavailable = networkStatus.connectionType == com.example.model.ConnectionType.WIFI &&
+            (networkStatus.networkName == "Wi-Fi Network" || networkStatus.networkName.isBlank())
+        if (ssidUnavailable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !hasLocationPermission) {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                )
+            )
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -215,7 +245,7 @@ fun MainScreen(
                             .padding(horizontal = 10.dp, vertical = 5.dp)
                     ) {
                         val pingText = if (networkStatus.isConnected) {
-                            NumberFormatterHelper.formatPing(latestMetrics.pingMs.toInt(), appSettings.usePersianDigits, stringResource(R.string.unit_ms_float).substringAfter("%1$.1f ").trim().ifEmpty { "ms" })
+                            NumberFormatterHelper.formatPing(latestMetrics.pingMs, appSettings.usePersianDigits, "ms")
                         } else {
                             stringResource(R.string.quality_offline)
                         }

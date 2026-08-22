@@ -383,6 +383,16 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             SettingToggleRow(
+                title = stringResource(R.string.settings_notif_detailed_title),
+                subtitle = stringResource(R.string.settings_notif_detailed_subtitle),
+                checked = settings.notificationDetailed,
+                onCheckedChange = onUpdateNotificationDetailed,
+                testTag = "toggle_notif_detailed"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            SettingToggleRow(
                 title = stringResource(R.string.settings_low_power_title),
                 subtitle = stringResource(R.string.settings_low_power_subtitle),
                 checked = settings.lowPowerAdaptive,

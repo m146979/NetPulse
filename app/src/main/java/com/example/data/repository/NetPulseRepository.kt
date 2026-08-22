@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -70,6 +71,11 @@ class NetPulseRepository private constructor(private val context: Context) {
 
     private var samplingJob: Job? = null
 
+    // Last real speed measurement (from the occasional speed sample or a full test).
+    // Kept separately so the dashboard shows the last known true speed while the
+    // periodic sampler remains ping-only (near-zero data usage).
+    private val _lastSpeed = MutableStateFlow(Pair(0.0, 0.0))
+
     init {
         networkMonitor.startMonitoring()
         startPeriodicSampling()
@@ -80,9 +86,20 @@ class NetPulseRepository private constructor(private val context: Context) {
     fun startPeriodicSampling() {
         samplingJob?.cancel()
         samplingJob = repositoryScope.launch {
+            // Speed is measured every 30 iterations (≈30 min at default 60s,
+            // ≈90 min with low-power adaptive), i.e. ~96 small transfers/day.
+            val speedEveryIterations = 30
+            var speedTicks = speedEveryIterations // first cycle samples speed immediately
             while (isActive) {
                 val settings = appSettings.settingsFlow.value
                 val status = networkMonitor.networkStatus.value
+
+                if (!settings.backgroundMonitoringEnabled) {
+                    // Background monitoring is off: only resample every 5 minutes so the
+                    // dashboard still shows fresh data while the app is open.
+                    delay(5 * 60 * 1000L)
+                    continue
+                }
 
                 if (status.isConnected && !isTesting.value) {
                     try {
@@ -90,11 +107,38 @@ class NetPulseRepository private constructor(private val context: Context) {
                             isQuickProbe = true,
                             customHost = settings.activePingTargetHost
                         )
-                        _latestMetrics.value = metrics
-                        recordMetric(metrics, status)
+
+                        // Occasionally measure a real (64 KB) speed and remember it.
+                        if (metrics.qualityLevel != QualityLevel.OFFLINE) {
+                            speedTicks++
+                            if (speedTicks >= speedEveryIterations) {
+                                speedTicks = 0
+                                val speed = qualitySampler.sampleSpeedQuick()
+                                if (speed.first > 0) {
+                                    _lastSpeed.value = speed
+                                }
+                            }
+                        }
+
+                        val lastSpeed = _lastSpeed.value
+                        val displayed = if (lastSpeed.first > 0) {
+                            metrics.copy(
+                                downloadMbps = lastSpeed.first,
+                                uploadMbps = lastSpeed.second,
+                                qualityLevel = qualitySampler.calculateQuality(
+                                    metrics.pingMs,
+                                    metrics.jitterMs,
+                                    lastSpeed.first,
+                                    metrics.packetLossPercent
+                                )
+                            )
+                        } else metrics
+
+                        _latestMetrics.value = displayed
+                        recordMetric(displayed, status)
 
                         // Trigger Alerts check & Widget updates
-                        alertsEngine.onNetworkSample(status, metrics, repositoryScope)
+                        alertsEngine.onNetworkSample(status, displayed, repositoryScope)
                         WidgetUpdateHelper.updateAllWidgets(context, repositoryScope)
                     } catch (e: Exception) {
                         // Ignore sampling failure
@@ -114,7 +158,9 @@ class NetPulseRepository private constructor(private val context: Context) {
                     WidgetUpdateHelper.updateAllWidgets(context, repositoryScope)
                 }
 
-                val intervalSeconds = settings.samplingIntervalSeconds.coerceAtLeast(5)
+                val baseInterval = settings.samplingIntervalSeconds.coerceAtLeast(5)
+                // Low-power adaptive mode triples the sampling interval to save battery/data.
+                val intervalSeconds = if (settings.lowPowerAdaptive) baseInterval * 3 else baseInterval
                 delay(intervalSeconds * 1000L)
             }
         }
@@ -136,18 +182,26 @@ class NetPulseRepository private constructor(private val context: Context) {
                     timestamp = System.currentTimeMillis()
                 )
                 _latestMetrics.value = offlineMetrics
-                _isTesting.value = false
-                _testProgress.value = 1f
                 return offlineMetrics
             }
 
             val speedResult = speedTestEngine.runFullSpeedTest()
+            // Remember the real speed so periodic ping-only samples can display it.
+            if (speedResult.downloadMbps > 0) {
+                _lastSpeed.value = Pair(speedResult.downloadMbps, speedResult.uploadMbps)
+            }
             val metrics = QualityMetrics(
                 pingMs = speedResult.pingMs,
                 jitterMs = speedResult.jitterMs,
                 downloadMbps = speedResult.downloadMbps,
                 uploadMbps = speedResult.uploadMbps,
-                qualityLevel = qualitySampler.calculateQuality(speedResult.pingMs, speedResult.jitterMs, 0.0),
+                packetLossPercent = speedResult.packetLossPercent,
+                qualityLevel = qualitySampler.calculateQuality(
+                    speedResult.pingMs,
+                    speedResult.jitterMs,
+                    speedResult.downloadMbps,
+                    speedResult.packetLossPercent
+                ),
                 timestamp = System.currentTimeMillis()
             )
             _latestMetrics.value = metrics
@@ -155,7 +209,7 @@ class NetPulseRepository private constructor(private val context: Context) {
             return metrics
         } finally {
             _isTesting.value = false
-            _testProgress.value = 0f
+            _testProgress.value = 1f // Leave the progress bar at 100% on completion
         }
     }
 
@@ -170,7 +224,9 @@ class NetPulseRepository private constructor(private val context: Context) {
             uploadMbps = metrics.uploadMbps,
             qualityLevel = metrics.qualityLevel.name,
             signalLevel = status.signalLevel,
-            isMetered = status.isMetered
+            isMetered = status.isMetered,
+            packetLossPercent = metrics.packetLossPercent,
+            ipAddress = status.ipAddress
         )
         dao.insertRecord(entity)
     }
@@ -204,6 +260,12 @@ class NetPulseRepository private constructor(private val context: Context) {
     // Ping Targets Management
     private fun seedDefaultPingTargetsIfEmpty() {
         repositoryScope.launch {
+            // Only seed once, when the table is actually empty. Previously this method
+            // inserted the same 6 targets on every app start / repository creation, which
+            // caused unbounded growth of the target list.
+            val existing = dao.getAllCustomPingTargets().first()
+            if (existing.isNotEmpty()) return@launch
+
             val defaults = listOf(
                 CustomPingTargetEntity(name = "Cloudflare DNS", host = "1.1.1.1", category = "DNS", isDefault = true),
                 CustomPingTargetEntity(name = "Google Public DNS", host = "8.8.8.8", category = "DNS", isDefault = false),
@@ -250,6 +312,10 @@ class NetPulseRepository private constructor(private val context: Context) {
 
     suspend fun fetchPublicIp(): String? {
         return diagnostics.fetchPublicIp()
+    }
+
+    fun refreshNetworkState() {
+        networkMonitor.refreshState()
     }
 
     companion object {

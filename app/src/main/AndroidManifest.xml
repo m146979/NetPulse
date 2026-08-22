@@ -5,9 +5,12 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Required on Android 8.1+ to read Wi-Fi SSID/RSSI details -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -26,18 +29,30 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication">
 
-        <!-- Ongoing Monitoring Foreground Service -->
+        <!-- Ongoing Monitoring Foreground Service.
+             specialUse is used instead of dataSync because Android 15+ limits
+             dataSync services to 6 hours per day and forbids starting them from
+             BOOT_COMPLETED, which broke the "24/7 monitoring" feature. -->
         <service
             android:name=".service.NetPulseMonitorService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Real-time network monitoring, latency tracking and live status notification" />
+        </service>
 
-        <!-- Floating HUD Gaming Overlay Service -->
+        <!-- Floating HUD Gaming Overlay Service (kept alive as a foreground service) -->
         <service
             android:name=".service.GamingOverlayService"
             android:enabled="true"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Floating gaming HUD showing live ping and jitter while gaming" />
+        </service>
 
         <!-- Quick Settings Tile -->
         <service
@@ -62,6 +77,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- Daily reliability/summary report (one-shot alarm receiver, not exported) -->
+        <receiver
+            android:name=".receiver.DailySummaryReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <!-- Small Home-screen Widget Provider -->
         <receiver
             android:name=".widget.NetPulseSmallWidgetProvider"
@@ -85,6 +106,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_large_info" />
         </receiver>
+
+        <!-- Required so exported CSV reports can be shared with other apps -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <activity
             android:name=".MainActivity"
